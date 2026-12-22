@@ -1,0 +1,473 @@
+src,kind,accept
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.93878
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.95918
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.94558
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.82313
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.82313
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.97279
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.95918
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.96599
+clean VitalDB,PPG,0.84354
+clean VitalDB,PPG,0.97959
+clean VitalDB,PPG,0.95238
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.96599
+clean VitalDB,PPG,0.97959
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.9932
+clean VitalDB,PPG,0.93197
+clean VitalDB,PPG,0.9932
+ECG as PPG,other,0
+ECG as PPG,other,0
+ECG as PPG,other,0
+ECG as PPG,other,0
+ECG as PPG,other,0.9932
+ECG as PPG,other,0
+ECG as PPG,other,0
+ECG as PPG,other,0.97279
+ECG as PPG,other,0
+ECG as PPG,other,0.54422
+ECG as PPG,other,0.90476
+ECG as PPG,other,0
+ECG as PPG,other,0
+ECG as PPG,other,0.9932
+ECG as PPG,other,0
+ECG as PPG,other,0.9932
+ECG as PPG,other,0
+ECG as PPG,other,0
+ECG as PPG,other,0.9932
+ECG as PPG,other,0
+ECG as PPG,other,0.9932
+ECG as PPG,other,0.18367
+ECG as PPG,other,0
+ECG as PPG,other,0.65986
+ECG as PPG,other,0.047619
+ECG as PPG,other,0
+ECG as PPG,other,0
+ECG as PPG,other,0.95918
+ECG as PPG,other,0.57823
+ECG as PPG,other,0.12245
+ECG as PPG,other,0
+ECG as PPG,other,0.9932
+ECG as PPG,other,0.85034
+ECG as PPG,other,0
+ECG as PPG,other,0.15646
+ECG as PPG,other,0
+ECG as PPG,other,0
+ECG as PPG,other,0.97279
+ECG as PPG,other,0
+ECG as PPG,other,0
+white,noise,0
+white,noise,0
+white,noise,0
+white,noise,0
+white,noise,0
+white,noise,0
+white,noise,0
+white,noise,0
+pink,noise,0
+pink,noise,0
+pink,noise,0
+pink,noise,0
+pink,noise,0
+pink,noise,0
+pink,noise,0
+pink,noise,0
+brown,noise,0.0068027
+brown,noise,0
+brown,noise,0
+brown,noise,0.0068027
+brown,noise,0
+brown,noise,0
+brown,noise,0
+brown,noise,0
+bp0.5-8,noise,0
+bp0.5-8,noise,0
+bp0.5-8,noise,0
+bp0.5-8,noise,0
+bp0.5-8,noise,0
+bp0.5-8,noise,0
+bp0.5-8,noise,0
+bp0.5-8,noise,0
+bp0.7-3,noise,0.0068027
+bp0.7-3,noise,0.020408
+bp0.7-3,noise,0.0068027
+bp0.7-3,noise,0.034014
+bp0.7-3,noise,0.040816
+bp0.7-3,noise,0.0068027
+bp0.7-3,noise,0.047619
+bp0.7-3,noise,0.013605
+bp1-2,noise,0
+bp1-2,noise,0
+bp1-2,noise,0
+bp1-2,noise,0
+bp1-2,noise,0
+bp1-2,noise,0
+bp1-2,noise,0
+bp1-2,noise,0
+bp1-3,noise,0.034014
+bp1-3,noise,0.034014
+bp1-3,noise,0.027211
+bp1-3,noise,0.020408
+bp1-3,noise,0.013605
+bp1-3,noise,0.040816
+bp1-3,noise,0.020408
+bp1-3,noise,0.0068027
+clipped,noise,0
+clipped,noise,0
+clipped,noise,0
+clipped,noise,0
+clipped,noise,0
+clipped,noise,0
+clipped,noise,0
+clipped,noise,0
+flat,noise,0
+flat,noise,0
+flat,noise,0
+flat,noise,0
+flat,noise,0
+flat,noise,0
+flat,noise,0
+flat,noise,0
+"accelerometer, walk",other,0.56198
+"accelerometer, walk",other,0.016529
+"accelerometer, walk",other,0.4876
+"wearable, walk",PPG,0.99587
+"accelerometer, run",other,0.020661
+"accelerometer, run",other,0
+"accelerometer, run",other,0
+"wearable, run",PPG,0.97107
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99602
+"accelerometer, walk",other,0.0082305
+"accelerometer, walk",other,0.016461
+"accelerometer, walk",other,0.020576
+"wearable, walk",PPG,0.53909
+"accelerometer, run",other,0.24691
+"accelerometer, run",other,0.95885
+"accelerometer, run",other,0.62551
+"wearable, run",PPG,0.7284
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99588
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99588
+"accelerometer, walk",other,0.20576
+"accelerometer, walk",other,0.56379
+"accelerometer, walk",other,0.049383
+"wearable, walk",PPG,0.99588
+"accelerometer, run",other,0.016667
+"accelerometer, run",other,0.12917
+"accelerometer, run",other,0
+"wearable, run",PPG,0.99583
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.78601
+"accelerometer, run",other,0.10331
+"accelerometer, run",other,0.07438
+"accelerometer, run",other,0.0041322
+"wearable, run",PPG,0.92562
+"accelerometer, walk",other,0.028
+"accelerometer, walk",other,0.288
+"accelerometer, walk",other,0.316
+"wearable, walk",PPG,0.288
+"accelerometer, walk",other,0.11157
+"accelerometer, walk",other,0.38843
+"accelerometer, walk",other,0
+"wearable, walk",PPG,0.99587
+"accelerometer, run",other,0.10662
+"accelerometer, run",other,0.088235
+"accelerometer, run",other,0.055147
+"wearable, run",PPG,0.95956
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0.0081967
+"wearable, sit",PPG,0.9959
+"accelerometer, run",other,0.073469
+"accelerometer, run",other,0.35102
+"accelerometer, run",other,0.13469
+"wearable, run",PPG,0.9551
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99593
+"accelerometer, walk",other,0.090551
+"accelerometer, walk",other,0.031496
+"accelerometer, walk",other,0.003937
+"wearable, walk",PPG,0.65354
+"accelerometer, walk",other,0.016529
+"accelerometer, walk",other,0.057851
+"accelerometer, walk",other,0.024793
+"wearable, walk",PPG,0.23554
+"accelerometer, run",other,0.061224
+"accelerometer, run",other,0.20816
+"accelerometer, run",other,0.15918
+"wearable, run",PPG,0.99592
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.996
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.84232
+"accelerometer, run",other,0.10879
+"accelerometer, run",other,0.016736
+"accelerometer, run",other,0
+"wearable, run",PPG,0.0083682
+"accelerometer, walk",other,0.13333
+"accelerometer, walk",other,0.0125
+"accelerometer, walk",other,0
+"wearable, walk",PPG,0.0041667
+"accelerometer, walk",other,0.054167
+"accelerometer, walk",other,0.05
+"accelerometer, walk",other,0.0041667
+"wearable, walk",PPG,0.17917
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.79583
+"accelerometer, run",other,0.44398
+"accelerometer, run",other,0
+"accelerometer, run",other,0
+"wearable, run",PPG,0.10788
+"accelerometer, run",other,0.79498
+"accelerometer, run",other,0.71548
+"accelerometer, run",other,0.56485
+"wearable, run",PPG,0.83682
+"accelerometer, walk",other,0
+"accelerometer, walk",other,0.0041841
+"accelerometer, walk",other,0
+"wearable, walk",PPG,0.35983
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99582
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.61667
+"accelerometer, walk",other,0
+"accelerometer, walk",other,0
+"accelerometer, walk",other,0
+"wearable, walk",PPG,0.0041667
+"accelerometer, run",other,0.13992
+"accelerometer, run",other,0.10288
+"accelerometer, run",other,0.020576
+"wearable, run",PPG,0.028807
+"accelerometer, walk",other,0.0083682
+"accelerometer, walk",other,0.029289
+"accelerometer, walk",other,0.037657
+"wearable, walk",PPG,0
+"accelerometer, run",other,0.012552
+"accelerometer, run",other,0.033473
+"accelerometer, run",other,0.1046
+"wearable, run",PPG,0.40167
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99582
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.9875
+"accelerometer, run",other,0
+"accelerometer, run",other,0
+"accelerometer, run",other,0
+"wearable, run",PPG,0.99583
+"accelerometer, run",other,0.041667
+"accelerometer, run",other,0.070833
+"accelerometer, run",other,0
+"wearable, run",PPG,0.9625
+"accelerometer, walk",other,0.0041667
+"accelerometer, walk",other,0.029167
+"accelerometer, walk",other,0.0083333
+"wearable, walk",PPG,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.94694
+"accelerometer, walk",other,0
+"accelerometer, walk",other,0
+"accelerometer, walk",other,0
+"wearable, walk",PPG,0.66527
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.88703
+"accelerometer, run",other,0.28279
+"accelerometer, run",other,0.053279
+"accelerometer, run",other,0.0040984
+"wearable, run",PPG,0.9959
+"accelerometer, sit",other,0.0041667
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99583
+"accelerometer, run",other,0.29218
+"accelerometer, run",other,0.0041152
+"accelerometer, run",other,0.34979
+"wearable, run",PPG,0.99588
+"accelerometer, walk",other,0.1625
+"accelerometer, walk",other,0.0375
+"accelerometer, walk",other,0.19583
+"wearable, walk",PPG,0.99583
+"accelerometer, run",other,0.066946
+"accelerometer, run",other,0.0041841
+"accelerometer, run",other,0
+"wearable, run",PPG,0.99582
+"accelerometer, walk",other,0.054393
+"accelerometer, walk",other,0
+"accelerometer, walk",other,0.16736
+"wearable, walk",PPG,0.99582
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.95397
+"accelerometer, run",other,0.012552
+"accelerometer, run",other,0.0083682
+"accelerometer, run",other,0.050209
+"wearable, run",PPG,0.99582
+"accelerometer, walk",other,0.012552
+"accelerometer, walk",other,0.0083682
+"accelerometer, walk",other,0
+"wearable, walk",PPG,0.99582
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99582
+"accelerometer, walk",other,0.0041152
+"accelerometer, walk",other,0.0041152
+"accelerometer, walk",other,0
+"wearable, walk",PPG,0.020576
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.82927
+"accelerometer, run",other,0.64435
+"accelerometer, run",other,0.91213
+"accelerometer, run",other,0.63598
+"wearable, run",PPG,0.17992
+"accelerometer, run",other,0.0040816
+"accelerometer, run",other,0
+"accelerometer, run",other,0
+"wearable, run",PPG,0.61224
+"accelerometer, walk",other,0.0083682
+"accelerometer, walk",other,0.0041841
+"accelerometer, walk",other,0.029289
+"wearable, walk",PPG,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.9959
+"accelerometer, walk",other,0.020833
+"accelerometer, walk",other,0
+"accelerometer, walk",other,0.0041667
+"wearable, walk",PPG,0.99583
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99585
+"accelerometer, run",other,0.050209
+"accelerometer, run",other,0
+"accelerometer, run",other,0
+"wearable, run",PPG,0.99582
+"accelerometer, walk",other,0
+"accelerometer, walk",other,0.029289
+"accelerometer, walk",other,0
+"wearable, walk",PPG,0.99582
+"accelerometer, run",other,0.020747
+"accelerometer, run",other,0.0041494
+"accelerometer, run",other,0
+"wearable, run",PPG,0.99585
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"accelerometer, sit",other,0
+"wearable, sit",PPG,0.99582

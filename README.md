@@ -1,0 +1,122 @@
+# ECG-equivalent HRV from PPG by learned beat-timing correction
+
+Code, trained models and results for
+
+> Y. P. Chang and S.-N. Yu, "From Pulse Rate Variability to ECG-Equivalent HRV on Wearables: A Systematic Evaluation of
+> Learned Beat-Timing Correction," submitted to the *IEEE Open Journal of Engineering in Medicine and Biology*.
+> Extends: Y. P. Chang and S.-N. Yu, "Toward ECG-Equivalent HRV from PPG: A Data-Driven Beat Timing Correction
+> Framework," IEEE-EMBS BSN 2026.
+
+Intervals between PPG pulses give pulse rate variability (PRV), which overestimates short-term heart rate variability
+(HRV). This library predicts, from the PPG beat times alone, how far each pulse deviates from its R peak, corrects the
+beat times and computes HRV from them. The recommended model, the *calibrated linear model*, has 202 parameters and
+processes five minutes of beats in 0.5 ms on an ESP32 microcontroller.
+
+```
+PPG waveform ─► validity gate ─► systolic peaks ─► beat-timing correction ─► interval cleaning ─► HRV
+```
+
+## Results in brief
+
+RMSSD error (ms) against the ECG, patients or subjects held out:
+
+| Data | Uncorrected | Calibrated linear | Trained on |
+|---|---|---|---|
+| Clean VitalDB windows, 412 patients (mean) | 8.2 | **1.4** | same cohort, other patients |
+| VitalDB, 730 windows in sinus rhythm (median) | 5.5 | **1.5** | same cohort, other patients |
+| Finger clip, 22 adults, sitting / walking / running (median) | 5.9 / 71.4 / 36.3 | **3.6 / 9.0 / 4.6** | the other adults |
+| Wrist, 15 adults, daily life, gated (mean over subjects) | 18.1 | **8.8** | the other adults |
+
+- The training population matters more than the model: trained on anesthetized patients only, the correction doubled the
+  error of seated adults. Use the model trained on data like yours, or retrain.
+- In irregular rhythm the correction is not reliable. Flag such windows instead of correcting them.
+- On the wrist data the validity gate accepted 19 % of the recording time.
+
+## Install
+
+```bash
+pip install -e .              # inference (numpy, scipy, pandas, scikit-learn, neurokit2, onnxruntime)
+pip install -e ".[train]"     # + torch, to train
+pip install -e ".[paper]"     # + everything needed to reproduce the paper
+```
+
+## Use
+
+```bash
+ppg2ecg predict recording.npz                       # 'ppg' and 'fs'; or .csv with a 'ppg' column and --fs
+ppg2ecg predict beats.csv                           # beat times you already have: column 'ppg_time_s'
+ppg2ecg predict recording.npz --model pretrained/calibrated_wrist.onnx
+```
+
+```python
+from ppg2ecg import process_ppg, correct_beat_times
+from ppg2ecg.model import load_model
+
+m = load_model("pretrained/calibrated_finger.onnx")
+res = process_ppg(m, ppg, fs=100)            # gate -> peaks -> correction -> interval cleaning
+res.hrv()                                    # RMSSD, SDNN, HF power, LF/HF, ...
+res.beats()                                  # corrected time of every beat, gate decision, runs
+res.coverage()                               # share of the recording the HRV is based on
+res = correct_beat_times(m, ppg_times_s)     # from beat times
+```
+
+The models are listed in [`pretrained/README.md`](pretrained/README.md). To train on your own recordings, store one
+`.npz` per recording with `fs`, `ecg_r_idx` and `ppg_peak_idx` (paired sample indices):
+
+```bash
+ppg2ecg train --data my_recordings --model calibrated --out my_model.pt      # also writes my_model.onnx
+```
+
+**Microcontroller.** [`embedded/esp32`](embedded/esp32) holds both compact models as portable C99 (`ppg2ecg.c`,
+`ppg2ecg.h`, `model_data.h`; no dynamic allocation) and the benchmark of the paper (PlatformIO):
+`python export_model.py`, `pio run -t upload`, `python read_results.py --port COM3`.
+
+## Reproduce the paper
+
+`results/` holds the per-window errors behind every table and figure. Without any data,
+
+```bash
+PYTHONPATH="src:benchmarks" python benchmarks/paper_assets.py       # Windows: "src;benchmarks"
+```
+
+rebuilds Tables II-IV and Figs. 2-3. With the data in place, `bash run_all.sh` retrains every model and recomputes
+everything (several hours on a desktop CPU; the CNNs and forests take most of it).
+
+| Script in `benchmarks/` | Paper |
+|---|---|
+| `learners.py` | Table II, Fig. 2, loss and model ablations, feature sets, desktop cost (Table IV) |
+| `baselines.py` | Kubios artifact correction, direct regression of HRV |
+| `less_strict.py` | Table III, VitalDB columns by rhythm |
+| `wearable_ptt.py`, `wearable_dalia.py` | Table III, wearable columns by training regime |
+| `gate.py` | validity gate, noise injection, processing stages |
+| `sampling_rate.py`, `causal.py`, `window_length.py` | Fig. 3, window length |
+| `polarity.py` | PPG polarity without the ECG |
+
+### Data
+
+All data are public; none are included here. Set the environment variables listed in
+[`benchmarks/common.py`](benchmarks/common.py) or use the default folders.
+
+- **VitalDB** (Lee *et al.*, 2022, <https://vitaldb.net>). Strict cohort, only the cases that passed the screening:
+  ```bash
+  ppg2ecg gather --cases "$(sed -E 's/^case0*([0-9]+)_.*/\1/' cohorts/strict_windows.txt | paste -sd,)" --out data/strict_clean427
+  python cohorts/check_cohort.py data/strict_clean427 cohorts/strict_windows.txt
+  ```
+  Less strict cohort (one random 300-s window per case):
+  ```bash
+  python cohorts/gather_vitaldb_random_interior_cohort.py --case-list-file cohorts/less_strict_used_caseids.txt \
+      --random-seed 42 --min-retained-ratio 0.80 --outdir data/less_strict --metadata-prefix less_strict
+  python cohorts/check_cohort.py data/less_strict cohorts/less_strict_windows.txt
+  ```
+  Use `vitaldb==1.6.0`; version 1.7 returns signals shifted by a few hundred milliseconds. The folders hold 427 and 902
+  windows; the scripts keep one per patient (412 and 884).
+- **Pulse Transit Time PPG** v1.1.0 (Mehrgardt *et al.*, PhysioNet, <https://physionet.org/content/pulse-transit-time-ppg/1.1.0/>)
+  in `data/pulse_transit_time_ppg`.
+- **PPG-DaLiA** (Reiss *et al.*, UCI, <https://archive.ics.uci.edu/dataset/495/ppg+dalia>) in `data/PPG_FieldStudy`.
+
+`pytest` runs in seconds without the data and tests more when the strict cohort is present.
+
+## License
+
+MIT (see [`LICENSE`](LICENSE)) for the code. The trained models and the result files derive from the datasets above;
+check their terms before commercial use. This is research software, not a medical device.

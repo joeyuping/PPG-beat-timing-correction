@@ -1,0 +1,911 @@
+record,activity,stage,gate,ref,err,kept
+s1_walk,walk,uncorrected,False,14.247,75.655,1
+s1_walk,walk,uncorrected,True,14.247,75.927,0.98172
+s1_walk,walk,cleaning,False,14.247,51.398,1
+s1_walk,walk,cleaning,True,14.247,51.235,0.98172
+s1_walk,walk,median-3,False,14.247,16.201,1
+s1_walk,walk,median-3,True,14.247,16.051,0.98172
+s1_walk,walk,VitalDB,False,14.247,-4.6567,1
+s1_walk,walk,VitalDB,True,14.247,-4.4095,0.98172
+s1_walk,walk,VitalDB + median-3,False,14.247,-5.4567,1
+s1_walk,walk,VitalDB + median-3,True,14.247,-5.4225,0.98172
+s1_walk,walk,in-domain,False,14.247,-0.2987,1
+s1_walk,walk,in-domain,True,14.247,-0.13168,0.98172
+s1_walk,walk,in-domain + median-3,False,14.247,-1.8257,1
+s1_walk,walk,in-domain + median-3,True,14.247,-1.8587,0.98172
+s1_run,run,uncorrected,False,27.025,83.8,1
+s1_run,run,uncorrected,True,27.025,83.743,0.95758
+s1_run,run,cleaning,False,27.025,46.569,1
+s1_run,run,cleaning,True,27.025,44.637,0.95758
+s1_run,run,median-3,False,27.025,5.1875,1
+s1_run,run,median-3,True,27.025,5.4115,0.95758
+s1_run,run,VitalDB,False,27.025,-13.503,1
+s1_run,run,VitalDB,True,27.025,-13.72,0.95758
+s1_run,run,VitalDB + median-3,False,27.025,-14.754,1
+s1_run,run,VitalDB + median-3,True,27.025,-14.831,0.95758
+s1_run,run,in-domain,False,27.025,-3.4306,1
+s1_run,run,in-domain,True,27.025,-3.2563,0.95758
+s1_run,run,in-domain + median-3,False,27.025,-9.0887,1
+s1_run,run,in-domain + median-3,True,27.025,-9.1549,0.95758
+s1_sit,sit,uncorrected,False,30.453,1.5223,1
+s1_sit,sit,uncorrected,True,30.453,1.4683,0.98369
+s1_sit,sit,cleaning,False,30.453,1.5223,1
+s1_sit,sit,cleaning,True,30.453,1.4683,0.98369
+s1_sit,sit,median-3,False,30.453,-8.2151,1
+s1_sit,sit,median-3,True,30.453,-8.2625,0.98369
+s1_sit,sit,VitalDB,False,30.453,-14.913,1
+s1_sit,sit,VitalDB,True,30.453,-14.938,0.98369
+s1_sit,sit,VitalDB + median-3,False,30.453,-15.579,1
+s1_sit,sit,VitalDB + median-3,True,30.453,-15.565,0.98369
+s1_sit,sit,in-domain,False,30.453,-0.25541,1
+s1_sit,sit,in-domain,True,30.453,-0.24052,0.98369
+s1_sit,sit,in-domain + median-3,False,30.453,-8.1539,1
+s1_sit,sit,in-domain + median-3,True,30.453,-8.1779,0.98369
+s10_run,run,uncorrected,False,12.987,53.977,1
+s10_run,run,uncorrected,True,12.987,33.345,0.82104
+s10_run,run,cleaning,False,12.987,37.578,1
+s10_run,run,cleaning,True,12.987,29.826,0.82104
+s10_run,run,median-3,False,12.987,3.085,1
+s10_run,run,median-3,True,12.987,1.9435,0.82104
+s10_run,run,VitalDB,False,12.987,-5.9973,1
+s10_run,run,VitalDB,True,12.987,-6.3302,0.82104
+s10_run,run,VitalDB + median-3,False,12.987,-6.4461,1
+s10_run,run,VitalDB + median-3,True,12.987,-6.5719,0.82104
+s10_run,run,in-domain,False,12.987,-4.6002,1
+s10_run,run,in-domain,True,12.987,-4.157,0.82104
+s10_run,run,in-domain + median-3,False,12.987,-5.4367,1
+s10_run,run,in-domain + median-3,True,12.987,-4.9003,0.82104
+s10_walk,walk,uncorrected,False,15.665,162.79,1
+s10_walk,walk,uncorrected,True,15.665,88.46,0.34501
+s10_walk,walk,cleaning,False,15.665,109.4,1
+s10_walk,walk,cleaning,True,15.665,48.041,0.34501
+s10_walk,walk,median-3,False,15.665,63.027,1
+s10_walk,walk,median-3,True,15.665,15.387,0.34501
+s10_walk,walk,VitalDB,False,15.665,23.946,1
+s10_walk,walk,VitalDB,True,15.665,11.15,0.34501
+s10_walk,walk,VitalDB + median-3,False,15.665,21.278,1
+s10_walk,walk,VitalDB + median-3,True,15.665,9.7469,0.34501
+s10_walk,walk,in-domain,False,15.665,37.421,1
+s10_walk,walk,in-domain,True,15.665,27.459,0.34501
+s10_walk,walk,in-domain + median-3,False,15.665,27.398,1
+s10_walk,walk,in-domain + median-3,True,15.665,13.092,0.34501
+s10_sit,sit,uncorrected,False,25.938,3.522,1
+s10_sit,sit,uncorrected,True,25.938,3.5948,0.98176
+s10_sit,sit,cleaning,False,25.938,3.522,1
+s10_sit,sit,cleaning,True,25.938,3.5948,0.98176
+s10_sit,sit,median-3,False,25.938,-7.493,1
+s10_sit,sit,median-3,True,25.938,-7.4443,0.98176
+s10_sit,sit,VitalDB,False,25.938,-13.299,1
+s10_sit,sit,VitalDB,True,25.938,-13.431,0.98176
+s10_sit,sit,VitalDB + median-3,False,25.938,-13.86,1
+s10_sit,sit,VitalDB + median-3,True,25.938,-13.893,0.98176
+s10_sit,sit,in-domain,False,25.938,0.057059,1
+s10_sit,sit,in-domain,True,25.938,0.070667,0.98176
+s10_sit,sit,in-domain + median-3,False,25.938,-8.1362,1
+s10_sit,sit,in-domain + median-3,True,25.938,-8.0492,0.98176
+s11_sit,sit,uncorrected,False,38.072,155.44,1
+s11_sit,sit,uncorrected,True,38.072,107.01,0.60647
+s11_sit,sit,cleaning,False,38.072,73.148,1
+s11_sit,sit,cleaning,True,38.072,36.562,0.60647
+s11_sit,sit,median-3,False,38.072,10.323,1
+s11_sit,sit,median-3,True,38.072,-2.3537,0.60647
+s11_sit,sit,VitalDB,False,38.072,-10.104,1
+s11_sit,sit,VitalDB,True,38.072,-13.105,0.60647
+s11_sit,sit,VitalDB + median-3,False,38.072,-12.95,1
+s11_sit,sit,VitalDB + median-3,True,38.072,-14.982,0.60647
+s11_sit,sit,in-domain,False,38.072,14.639,1
+s11_sit,sit,in-domain,True,38.072,9.356,0.60647
+s11_sit,sit,in-domain + median-3,False,38.072,1.3635,1
+s11_sit,sit,in-domain + median-3,True,38.072,-4.0756,0.60647
+s11_walk,walk,uncorrected,False,22.106,226.16,1
+s11_walk,walk,uncorrected,True,22.106,,0.0062696
+s11_walk,walk,cleaning,False,22.106,128.7,1
+s11_walk,walk,cleaning,True,22.106,,0.0062696
+s11_walk,walk,median-3,False,22.106,57.758,1
+s11_walk,walk,median-3,True,22.106,,0.0062696
+s11_walk,walk,VitalDB,False,22.106,20.69,1
+s11_walk,walk,VitalDB,True,22.106,,0.0062696
+s11_walk,walk,VitalDB + median-3,False,22.106,16.519,1
+s11_walk,walk,VitalDB + median-3,True,22.106,,0.0062696
+s11_walk,walk,in-domain,False,22.106,26.937,1
+s11_walk,walk,in-domain,True,22.106,,0.0062696
+s11_walk,walk,in-domain + median-3,False,22.106,16.13,1
+s11_walk,walk,in-domain + median-3,True,22.106,,0.0062696
+s11_run,run,uncorrected,False,18.816,195.97,1
+s11_run,run,uncorrected,True,18.816,,0.032967
+s11_run,run,cleaning,False,18.816,110.94,1
+s11_run,run,cleaning,True,18.816,,0.032967
+s11_run,run,median-3,False,18.816,49.764,1
+s11_run,run,median-3,True,18.816,,0.032967
+s11_run,run,VitalDB,False,18.816,13.856,1
+s11_run,run,VitalDB,True,18.816,,0.032967
+s11_run,run,VitalDB + median-3,False,18.816,11.348,1
+s11_run,run,VitalDB + median-3,True,18.816,,0.032967
+s11_run,run,in-domain,False,18.816,18.013,1
+s11_run,run,in-domain,True,18.816,,0.032967
+s11_run,run,in-domain + median-3,False,18.816,11.79,1
+s11_run,run,in-domain + median-3,True,18.816,,0.032967
+s12_walk,walk,uncorrected,False,12.412,194.6,1
+s12_walk,walk,uncorrected,True,12.412,,0
+s12_walk,walk,cleaning,False,12.412,154.47,1
+s12_walk,walk,cleaning,True,12.412,,0
+s12_walk,walk,median-3,False,12.412,52.092,1
+s12_walk,walk,median-3,True,12.412,,0
+s12_walk,walk,VitalDB,False,12.412,10.265,1
+s12_walk,walk,VitalDB,True,12.412,,0
+s12_walk,walk,VitalDB + median-3,False,12.412,6.6165,1
+s12_walk,walk,VitalDB + median-3,True,12.412,,0
+s12_walk,walk,in-domain,False,12.412,12.622,1
+s12_walk,walk,in-domain,True,12.412,,0
+s12_walk,walk,in-domain + median-3,False,12.412,5.8724,1
+s12_walk,walk,in-domain + median-3,True,12.412,,0
+s12_run,run,uncorrected,False,13.102,170.6,1
+s12_run,run,uncorrected,True,13.102,140.79,0.42326
+s12_run,run,cleaning,False,13.102,98.147,1
+s12_run,run,cleaning,True,13.102,65.127,0.42326
+s12_run,run,median-3,False,13.102,30.941,1
+s12_run,run,median-3,True,13.102,26.88,0.42326
+s12_run,run,VitalDB,False,13.102,1.8741,1
+s12_run,run,VitalDB,True,13.102,-1.6865,0.42326
+s12_run,run,VitalDB + median-3,False,13.102,1.3084,1
+s12_run,run,VitalDB + median-3,True,13.102,-2.4653,0.42326
+s12_run,run,in-domain,False,13.102,6.1555,1
+s12_run,run,in-domain,True,13.102,1.4514,0.42326
+s12_run,run,in-domain + median-3,False,13.102,3.8509,1
+s12_run,run,in-domain + median-3,True,13.102,0.71549,0.42326
+s12_sit,sit,uncorrected,False,21.879,-0.069707,1
+s12_sit,sit,uncorrected,True,21.879,-0.064624,0.97797
+s12_sit,sit,cleaning,False,21.879,-0.069707,1
+s12_sit,sit,cleaning,True,21.879,-0.064624,0.97797
+s12_sit,sit,median-3,False,21.879,-7.8679,1
+s12_sit,sit,median-3,True,21.879,-7.7899,0.97797
+s12_sit,sit,VitalDB,False,21.879,-11.404,1
+s12_sit,sit,VitalDB,True,21.879,-10.357,0.97797
+s12_sit,sit,VitalDB + median-3,False,21.879,-11.787,1
+s12_sit,sit,VitalDB + median-3,True,21.879,-11.511,0.97797
+s12_sit,sit,in-domain,False,21.879,-5.1123,1
+s12_sit,sit,in-domain,True,21.879,-5.1306,0.97797
+s12_sit,sit,in-domain + median-3,False,21.879,-8.9571,1
+s12_sit,sit,in-domain + median-3,True,21.879,-8.8744,0.97797
+s13_sit,sit,uncorrected,False,34.593,65.216,1
+s13_sit,sit,uncorrected,True,34.593,62.118,0.97185
+s13_sit,sit,cleaning,False,34.593,50.038,1
+s13_sit,sit,cleaning,True,34.593,47.548,0.97185
+s13_sit,sit,median-3,False,34.593,-3.663,1
+s13_sit,sit,median-3,True,34.593,-3.7754,0.97185
+s13_sit,sit,VitalDB,False,34.593,-18.11,1
+s13_sit,sit,VitalDB,True,34.593,-18.849,0.97185
+s13_sit,sit,VitalDB + median-3,False,34.593,-20.432,1
+s13_sit,sit,VitalDB + median-3,True,34.593,-20.432,0.97185
+s13_sit,sit,in-domain,False,34.593,-3.5372,1
+s13_sit,sit,in-domain,True,34.593,-4.546,0.97185
+s13_sit,sit,in-domain + median-3,False,34.593,-13.186,1
+s13_sit,sit,in-domain + median-3,True,34.593,-13.112,0.97185
+s13_run,run,uncorrected,False,28.449,41.657,1
+s13_run,run,uncorrected,True,28.449,41.438,0.98442
+s13_run,run,cleaning,False,28.449,30.295,1
+s13_run,run,cleaning,True,28.449,29.835,0.98442
+s13_run,run,median-3,False,28.449,-1.2565,1
+s13_run,run,median-3,True,28.449,-1.2472,0.98442
+s13_run,run,VitalDB,False,28.449,-13.644,1
+s13_run,run,VitalDB,True,28.449,-13.581,0.98442
+s13_run,run,VitalDB + median-3,False,28.449,-14.451,1
+s13_run,run,VitalDB + median-3,True,28.449,-14.428,0.98442
+s13_run,run,in-domain,False,28.449,-4.4063,1
+s13_run,run,in-domain,True,28.449,-4.2584,0.98442
+s13_run,run,in-domain + median-3,False,28.449,-10.339,1
+s13_run,run,in-domain + median-3,True,28.449,-10.266,0.98442
+s14_run,run,uncorrected,False,15.648,134.41,1
+s14_run,run,uncorrected,True,15.648,133.37,0.95222
+s14_run,run,cleaning,False,15.648,82.931,1
+s14_run,run,cleaning,True,15.648,83.729,0.95222
+s14_run,run,median-3,False,15.648,27.105,1
+s14_run,run,median-3,True,15.648,26.973,0.95222
+s14_run,run,VitalDB,False,15.648,2.1382,1
+s14_run,run,VitalDB,True,15.648,1.9756,0.95222
+s14_run,run,VitalDB + median-3,False,15.648,0.2279,1
+s14_run,run,VitalDB + median-3,True,15.648,0.11885,0.95222
+s14_run,run,in-domain,False,15.648,28.888,1
+s14_run,run,in-domain,True,15.648,29.493,0.95222
+s14_run,run,in-domain + median-3,False,15.648,18.072,1
+s14_run,run,in-domain + median-3,True,15.648,18.497,0.95222
+s14_walk,walk,uncorrected,False,16.87,389.64,1
+s14_walk,walk,uncorrected,True,16.87,,0
+s14_walk,walk,cleaning,False,16.87,161,1
+s14_walk,walk,cleaning,True,16.87,,0
+s14_walk,walk,median-3,False,16.87,86.474,1
+s14_walk,walk,median-3,True,16.87,,0
+s14_walk,walk,VitalDB,False,16.87,27.854,1
+s14_walk,walk,VitalDB,True,16.87,,0
+s14_walk,walk,VitalDB + median-3,False,16.87,22.367,1
+s14_walk,walk,VitalDB + median-3,True,16.87,,0
+s14_walk,walk,in-domain,False,16.87,34.518,1
+s14_walk,walk,in-domain,True,16.87,,0
+s14_walk,walk,in-domain + median-3,False,16.87,24.09,1
+s14_walk,walk,in-domain + median-3,True,16.87,,0
+s14_sit,sit,uncorrected,False,35.481,64.275,1
+s14_sit,sit,uncorrected,True,35.481,63.622,0.93836
+s14_sit,sit,cleaning,False,35.481,51.24,1
+s14_sit,sit,cleaning,True,35.481,48.806,0.93836
+s14_sit,sit,median-3,False,35.481,4.9039,1
+s14_sit,sit,median-3,True,35.481,4.7093,0.93836
+s14_sit,sit,VitalDB,False,35.481,-10.52,1
+s14_sit,sit,VitalDB,True,35.481,-10.149,0.93836
+s14_sit,sit,VitalDB + median-3,False,35.481,-13.156,1
+s14_sit,sit,VitalDB + median-3,True,35.481,-12.901,0.93836
+s14_sit,sit,in-domain,False,35.481,26.935,1
+s14_sit,sit,in-domain,True,35.481,25.357,0.93836
+s14_sit,sit,in-domain + median-3,False,35.481,8.1206,1
+s14_sit,sit,in-domain + median-3,True,35.481,6.1132,0.93836
+s15_walk,walk,uncorrected,False,17.968,89.991,1
+s15_walk,walk,uncorrected,True,17.968,63.697,0.66327
+s15_walk,walk,cleaning,False,17.968,56.981,1
+s15_walk,walk,cleaning,True,17.968,29.731,0.66327
+s15_walk,walk,median-3,False,17.968,10.779,1
+s15_walk,walk,median-3,True,17.968,3.2964,0.66327
+s15_walk,walk,VitalDB,False,17.968,-3.0074,1
+s15_walk,walk,VitalDB,True,17.968,-4.379,0.66327
+s15_walk,walk,VitalDB + median-3,False,17.968,-3.7374,1
+s15_walk,walk,VitalDB + median-3,True,17.968,-4.7436,0.66327
+s15_walk,walk,in-domain,False,17.968,-0.16949,1
+s15_walk,walk,in-domain,True,17.968,-1.4654,0.66327
+s15_walk,walk,in-domain + median-3,False,17.968,-3.5073,1
+s15_walk,walk,in-domain + median-3,True,17.968,-4.5159,0.66327
+s15_sit,sit,uncorrected,False,41.61,106.11,1
+s15_sit,sit,uncorrected,True,41.61,84.884,0.87719
+s15_sit,sit,cleaning,False,41.61,59.638,1
+s15_sit,sit,cleaning,True,41.61,52.122,0.87719
+s15_sit,sit,median-3,False,41.61,7.013,1
+s15_sit,sit,median-3,True,41.61,1.1916,0.87719
+s15_sit,sit,VitalDB,False,41.61,-15.764,1
+s15_sit,sit,VitalDB,True,41.61,-17.304,0.87719
+s15_sit,sit,VitalDB + median-3,False,41.61,-17.926,1
+s15_sit,sit,VitalDB + median-3,True,41.61,-19.043,0.87719
+s15_sit,sit,in-domain,False,41.61,-6.7824,1
+s15_sit,sit,in-domain,True,41.61,-0.82071,0.87719
+s15_sit,sit,in-domain + median-3,False,41.61,-12.981,1
+s15_sit,sit,in-domain + median-3,True,41.61,-12.985,0.87719
+s15_run,run,uncorrected,False,15.573,30.176,1
+s15_run,run,uncorrected,True,15.573,30.48,0.98206
+s15_run,run,cleaning,False,15.573,20.525,1
+s15_run,run,cleaning,True,15.573,20.709,0.98206
+s15_run,run,median-3,False,15.573,3.3474,1
+s15_run,run,median-3,True,15.573,3.3859,0.98206
+s15_run,run,VitalDB,False,15.573,-4.2443,1
+s15_run,run,VitalDB,True,15.573,-4.2041,0.98206
+s15_run,run,VitalDB + median-3,False,15.573,-4.7075,1
+s15_run,run,VitalDB + median-3,True,15.573,-4.6602,0.98206
+s15_run,run,in-domain,False,15.573,-1.0332,1
+s15_run,run,in-domain,True,15.573,-1.0457,0.98206
+s15_run,run,in-domain + median-3,False,15.573,-3.2645,1
+s15_run,run,in-domain + median-3,True,15.573,-3.2406,0.98206
+s16_sit,sit,uncorrected,False,28.598,4.4123,1
+s16_sit,sit,uncorrected,True,28.598,4.569,0.97905
+s16_sit,sit,cleaning,False,28.598,4.4123,1
+s16_sit,sit,cleaning,True,28.598,4.569,0.97905
+s16_sit,sit,median-3,False,28.598,-4.352,1
+s16_sit,sit,median-3,True,28.598,-4.2383,0.97905
+s16_sit,sit,VitalDB,False,28.598,-10.083,1
+s16_sit,sit,VitalDB,True,28.598,-9.5932,0.97905
+s16_sit,sit,VitalDB + median-3,False,28.598,-11.626,1
+s16_sit,sit,VitalDB + median-3,True,28.598,-11.474,0.97905
+s16_sit,sit,in-domain,False,28.598,5.1888,1
+s16_sit,sit,in-domain,True,28.598,5.4091,0.97905
+s16_sit,sit,in-domain + median-3,False,28.598,-2.6425,1
+s16_sit,sit,in-domain + median-3,True,28.598,-2.4481,0.97905
+s16_run,run,uncorrected,False,14.546,26.92,1
+s16_run,run,uncorrected,True,14.546,27.177,0.97896
+s16_run,run,cleaning,False,14.546,20.258,1
+s16_run,run,cleaning,True,14.546,20.414,0.97896
+s16_run,run,median-3,False,14.546,1.4044,1
+s16_run,run,median-3,True,14.546,1.3934,0.97896
+s16_run,run,VitalDB,False,14.546,-4.5467,1
+s16_run,run,VitalDB,True,14.546,-4.5332,0.97896
+s16_run,run,VitalDB + median-3,False,14.546,-5.3734,1
+s16_run,run,VitalDB + median-3,True,14.546,-5.3627,0.97896
+s16_run,run,in-domain,False,14.546,4.682,1
+s16_run,run,in-domain,True,14.546,4.6362,0.97896
+s16_run,run,in-domain + median-3,False,14.546,-0.4223,1
+s16_run,run,in-domain + median-3,True,14.546,-0.52671,0.97896
+s16_walk,walk,uncorrected,False,18.225,53.068,1
+s16_walk,walk,uncorrected,True,18.225,53.509,0.98164
+s16_walk,walk,cleaning,False,18.225,14.794,1
+s16_walk,walk,cleaning,True,18.225,14.747,0.98164
+s16_walk,walk,median-3,False,18.225,-0.67043,1
+s16_walk,walk,median-3,True,18.225,-0.62085,0.98164
+s16_walk,walk,VitalDB,False,18.225,-4.4593,1
+s16_walk,walk,VitalDB,True,18.225,-4.4408,0.98164
+s16_walk,walk,VitalDB + median-3,False,18.225,-5.6345,1
+s16_walk,walk,VitalDB + median-3,True,18.225,-5.5983,0.98164
+s16_walk,walk,in-domain,False,18.225,8.8064,1
+s16_walk,walk,in-domain,True,18.225,8.9206,0.98164
+s16_walk,walk,in-domain + median-3,False,18.225,1.5464,1
+s16_walk,walk,in-domain + median-3,True,18.225,1.6047,0.98164
+s17_run,run,uncorrected,False,27.492,12.809,1
+s17_run,run,uncorrected,True,27.492,13.014,0.98363
+s17_run,run,cleaning,False,27.492,9.9237,1
+s17_run,run,cleaning,True,27.492,10.096,0.98363
+s17_run,run,median-3,False,27.492,-7.7913,1
+s17_run,run,median-3,True,27.492,-7.7981,0.98363
+s17_run,run,VitalDB,False,27.492,-15.709,1
+s17_run,run,VitalDB,True,27.492,-15.895,0.98363
+s17_run,run,VitalDB + median-3,False,27.492,-16.267,1
+s17_run,run,VitalDB + median-3,True,27.492,-16.231,0.98363
+s17_run,run,in-domain,False,27.492,-9.5287,1
+s17_run,run,in-domain,True,27.492,-9.866,0.98363
+s17_run,run,in-domain + median-3,False,27.492,-13.966,1
+s17_run,run,in-domain + median-3,True,27.492,-13.998,0.98363
+s17_walk,walk,uncorrected,False,27.842,17.427,1
+s17_walk,walk,uncorrected,True,27.842,17.425,0.98398
+s17_walk,walk,cleaning,False,27.842,10.632,1
+s17_walk,walk,cleaning,True,27.842,10.507,0.98398
+s17_walk,walk,median-3,False,27.842,-6.791,1
+s17_walk,walk,median-3,True,27.842,-6.8861,0.98398
+s17_walk,walk,VitalDB,False,27.842,-14.38,1
+s17_walk,walk,VitalDB,True,27.842,-14.742,0.98398
+s17_walk,walk,VitalDB + median-3,False,27.842,-15.315,1
+s17_walk,walk,VitalDB + median-3,True,27.842,-15.282,0.98398
+s17_walk,walk,in-domain,False,27.842,-8.5637,1
+s17_walk,walk,in-domain,True,27.842,-8.7109,0.98398
+s17_walk,walk,in-domain + median-3,False,27.842,-12.37,1
+s17_walk,walk,in-domain + median-3,True,27.842,-12.392,0.98398
+s17_sit,sit,uncorrected,False,56.177,45.766,1
+s17_sit,sit,uncorrected,True,56.177,47.023,0.93292
+s17_sit,sit,cleaning,False,56.177,34.2,1
+s17_sit,sit,cleaning,True,56.177,35.208,0.93292
+s17_sit,sit,median-3,False,56.177,-6.3709,1
+s17_sit,sit,median-3,True,56.177,-5.5134,0.93292
+s17_sit,sit,VitalDB,False,56.177,-33.878,1
+s17_sit,sit,VitalDB,True,56.177,-33.251,0.93292
+s17_sit,sit,VitalDB + median-3,False,56.177,-34.753,1
+s17_sit,sit,VitalDB + median-3,True,56.177,-34.083,0.93292
+s17_sit,sit,in-domain,False,56.177,-9.334,1
+s17_sit,sit,in-domain,True,56.177,-8.5919,0.93292
+s17_sit,sit,in-domain + median-3,False,56.177,-21.889,1
+s17_sit,sit,in-domain + median-3,True,56.177,-21.296,0.93292
+s18_run,run,uncorrected,False,13.338,5.7093,1
+s18_run,run,uncorrected,True,13.338,5.7461,0.98349
+s18_run,run,cleaning,False,13.338,5.7093,1
+s18_run,run,cleaning,True,13.338,5.7461,0.98349
+s18_run,run,median-3,False,13.338,-0.3927,1
+s18_run,run,median-3,True,13.338,-0.35792,0.98349
+s18_run,run,VitalDB,False,13.338,-4.0532,1
+s18_run,run,VitalDB,True,13.338,-3.9717,0.98349
+s18_run,run,VitalDB + median-3,False,13.338,-4.204,1
+s18_run,run,VitalDB + median-3,True,13.338,-4.1418,0.98349
+s18_run,run,in-domain,False,13.338,1.192,1
+s18_run,run,in-domain,True,13.338,1.2474,0.98349
+s18_run,run,in-domain + median-3,False,13.338,-1.5304,1
+s18_run,run,in-domain + median-3,True,13.338,-1.4802,0.98349
+s18_walk,walk,uncorrected,False,13.614,48.149,1
+s18_walk,walk,uncorrected,True,13.614,48.561,0.9832
+s18_walk,walk,cleaning,False,13.614,21.098,1
+s18_walk,walk,cleaning,True,13.614,21.189,0.9832
+s18_walk,walk,median-3,False,13.614,5.1587,1
+s18_walk,walk,median-3,True,13.614,5.2203,0.9832
+s18_walk,walk,VitalDB,False,13.614,-3.7808,1
+s18_walk,walk,VitalDB,True,13.614,-3.6505,0.9832
+s18_walk,walk,VitalDB + median-3,False,13.614,-4.7001,1
+s18_walk,walk,VitalDB + median-3,True,13.614,-4.72,0.9832
+s18_walk,walk,in-domain,False,13.614,1.7847,1
+s18_walk,walk,in-domain,True,13.614,1.8093,0.9832
+s18_walk,walk,in-domain + median-3,False,13.614,-3.013,1
+s18_walk,walk,in-domain + median-3,True,13.614,-3.0667,0.9832
+s18_sit,sit,uncorrected,False,22.097,0.55495,1
+s18_sit,sit,uncorrected,True,22.097,0.61886,0.98377
+s18_sit,sit,cleaning,False,22.097,0.55495,1
+s18_sit,sit,cleaning,True,22.097,0.61886,0.98377
+s18_sit,sit,median-3,False,22.097,-3.8056,1
+s18_sit,sit,median-3,True,22.097,-3.7117,0.98377
+s18_sit,sit,VitalDB,False,22.097,-7.319,1
+s18_sit,sit,VitalDB,True,22.097,-7.4533,0.98377
+s18_sit,sit,VitalDB + median-3,False,22.097,-8.0188,1
+s18_sit,sit,VitalDB + median-3,True,22.097,-7.8977,0.98377
+s18_sit,sit,in-domain,False,22.097,-0.43794,1
+s18_sit,sit,in-domain,True,22.097,-0.32948,0.98377
+s18_sit,sit,in-domain + median-3,False,22.097,-4.1143,1
+s18_sit,sit,in-domain + median-3,True,22.097,-3.995,0.98377
+s19_walk,walk,uncorrected,False,20.439,271.62,1
+s19_walk,walk,uncorrected,True,20.439,,0.026667
+s19_walk,walk,cleaning,False,20.439,167.46,1
+s19_walk,walk,cleaning,True,20.439,,0.026667
+s19_walk,walk,median-3,False,20.439,82.423,1
+s19_walk,walk,median-3,True,20.439,,0.026667
+s19_walk,walk,VitalDB,False,20.439,23.17,1
+s19_walk,walk,VitalDB,True,20.439,,0.026667
+s19_walk,walk,VitalDB + median-3,False,20.439,19.476,1
+s19_walk,walk,VitalDB + median-3,True,20.439,,0.026667
+s19_walk,walk,in-domain,False,20.439,28.577,1
+s19_walk,walk,in-domain,True,20.439,,0.026667
+s19_walk,walk,in-domain + median-3,False,20.439,19.985,1
+s19_walk,walk,in-domain + median-3,True,20.439,,0.026667
+s19_sit,sit,uncorrected,False,38.126,69.311,1
+s19_sit,sit,uncorrected,True,38.126,27.912,0.823
+s19_sit,sit,cleaning,False,38.126,37.533,1
+s19_sit,sit,cleaning,True,38.126,13.985,0.823
+s19_sit,sit,median-3,False,38.126,0.18225,1
+s19_sit,sit,median-3,True,38.126,-8.1991,0.823
+s19_sit,sit,VitalDB,False,38.126,-16.421,1
+s19_sit,sit,VitalDB,True,38.126,-19.118,0.823
+s19_sit,sit,VitalDB + median-3,False,38.126,-17.887,1
+s19_sit,sit,VitalDB + median-3,True,38.126,-19.903,0.823
+s19_sit,sit,in-domain,False,38.126,0.74156,1
+s19_sit,sit,in-domain,True,38.126,-2.667,0.823
+s19_sit,sit,in-domain + median-3,False,38.126,-7.9347,1
+s19_sit,sit,in-domain + median-3,True,38.126,-11.591,0.823
+s19_run,run,uncorrected,False,10.699,191.86,1
+s19_run,run,uncorrected,True,10.699,202.44,0.18601
+s19_run,run,cleaning,False,10.699,104.82,1
+s19_run,run,cleaning,True,10.699,107.76,0.18601
+s19_run,run,median-3,False,10.699,56.891,1
+s19_run,run,median-3,True,10.699,48.161,0.18601
+s19_run,run,VitalDB,False,10.699,2.5971,1
+s19_run,run,VitalDB,True,10.699,3.1997,0.18601
+s19_run,run,VitalDB + median-3,False,10.699,1.1054,1
+s19_run,run,VitalDB + median-3,True,10.699,2.0095,0.18601
+s19_run,run,in-domain,False,10.699,5.3556,1
+s19_run,run,in-domain,True,10.699,7.4354,0.18601
+s19_run,run,in-domain + median-3,False,10.699,0.68337,1
+s19_run,run,in-domain + median-3,True,10.699,1.2556,0.18601
+s2_walk,walk,uncorrected,False,4.0982,35.891,1
+s2_walk,walk,uncorrected,True,4.0982,30.797,0.5303
+s2_walk,walk,cleaning,False,4.0982,25.505,1
+s2_walk,walk,cleaning,True,4.0982,21.22,0.5303
+s2_walk,walk,median-3,False,4.0982,8.5776,1
+s2_walk,walk,median-3,True,4.0982,7.7594,0.5303
+s2_walk,walk,VitalDB,False,4.0982,6.2456,1
+s2_walk,walk,VitalDB,True,4.0982,2.7738,0.5303
+s2_walk,walk,VitalDB + median-3,False,4.0982,5.5248,1
+s2_walk,walk,VitalDB + median-3,True,4.0982,2.3403,0.5303
+s2_walk,walk,in-domain,False,4.0982,9.2832,1
+s2_walk,walk,in-domain,True,4.0982,4.7244,0.5303
+s2_walk,walk,in-domain + median-3,False,4.0982,6.9595,1
+s2_walk,walk,in-domain + median-3,True,4.0982,4.1087,0.5303
+s2_run,run,uncorrected,False,2.8955,73.675,1
+s2_run,run,uncorrected,True,2.8955,72.461,0.72351
+s2_run,run,cleaning,False,2.8955,38.374,1
+s2_run,run,cleaning,True,2.8955,40.939,0.72351
+s2_run,run,median-3,False,2.8955,18.663,1
+s2_run,run,median-3,True,2.8955,16.008,0.72351
+s2_run,run,VitalDB,False,2.8955,8.2302,1
+s2_run,run,VitalDB,True,2.8955,8.7669,0.72351
+s2_run,run,VitalDB + median-3,False,2.8955,7.8574,1
+s2_run,run,VitalDB + median-3,True,2.8955,8.1469,0.72351
+s2_run,run,in-domain,False,2.8955,11.947,1
+s2_run,run,in-domain,True,2.8955,12.458,0.72351
+s2_run,run,in-domain + median-3,False,2.8955,10.962,1
+s2_run,run,in-domain + median-3,True,2.8955,11.848,0.72351
+s2_sit,sit,uncorrected,False,4.6486,1.2415,1
+s2_sit,sit,uncorrected,True,4.6486,1.272,0.98285
+s2_sit,sit,cleaning,False,4.6486,1.2415,1
+s2_sit,sit,cleaning,True,4.6486,1.272,0.98285
+s2_sit,sit,median-3,False,4.6486,1.1107,1
+s2_sit,sit,median-3,True,4.6486,1.1389,0.98285
+s2_sit,sit,VitalDB,False,4.6486,0.6451,1
+s2_sit,sit,VitalDB,True,4.6486,0.64953,0.98285
+s2_sit,sit,VitalDB + median-3,False,4.6486,0.60524,1
+s2_sit,sit,VitalDB + median-3,True,4.6486,0.61161,0.98285
+s2_sit,sit,in-domain,False,4.6486,0.89944,1
+s2_sit,sit,in-domain,True,4.6486,0.92509,0.98285
+s2_sit,sit,in-domain + median-3,False,4.6486,0.77982,1
+s2_sit,sit,in-domain + median-3,True,4.6486,0.80521,0.98285
+s20_run,run,uncorrected,False,21.822,150.24,1
+s20_run,run,uncorrected,True,21.822,112.02,0.60431
+s20_run,run,cleaning,False,21.822,81.935,1
+s20_run,run,cleaning,True,21.822,43.487,0.60431
+s20_run,run,median-3,False,21.822,31.722,1
+s20_run,run,median-3,True,21.822,8.5235,0.60431
+s20_run,run,VitalDB,False,21.822,2.3109,1
+s20_run,run,VitalDB,True,21.822,-5.0998,0.60431
+s20_run,run,VitalDB + median-3,False,21.822,0.031881,1
+s20_run,run,VitalDB + median-3,True,21.822,-6.7645,0.60431
+s20_run,run,in-domain,False,21.822,5.2703,1
+s20_run,run,in-domain,True,21.822,-0.040924,0.60431
+s20_run,run,in-domain + median-3,False,21.822,1.5086,1
+s20_run,run,in-domain + median-3,True,21.822,-3.7259,0.60431
+s20_walk,walk,uncorrected,False,24.66,,1
+s20_walk,walk,uncorrected,True,24.66,,0
+s20_walk,walk,cleaning,False,24.66,,1
+s20_walk,walk,cleaning,True,24.66,,0
+s20_walk,walk,median-3,False,24.66,,1
+s20_walk,walk,median-3,True,24.66,,0
+s20_walk,walk,VitalDB,False,24.66,,1
+s20_walk,walk,VitalDB,True,24.66,,0
+s20_walk,walk,VitalDB + median-3,False,24.66,,1
+s20_walk,walk,VitalDB + median-3,True,24.66,,0
+s20_walk,walk,in-domain,False,24.66,,1
+s20_walk,walk,in-domain,True,24.66,,0
+s20_walk,walk,in-domain + median-3,False,24.66,,1
+s20_walk,walk,in-domain + median-3,True,24.66,,0
+s20_sit,sit,uncorrected,False,32.662,29.597,1
+s20_sit,sit,uncorrected,True,32.662,29.164,0.98145
+s20_sit,sit,cleaning,False,32.662,13.172,1
+s20_sit,sit,cleaning,True,32.662,13.348,0.98145
+s20_sit,sit,median-3,False,32.662,-1.0924,1
+s20_sit,sit,median-3,True,32.662,-0.99065,0.98145
+s20_sit,sit,VitalDB,False,32.662,-11.022,1
+s20_sit,sit,VitalDB,True,32.662,-9.6386,0.98145
+s20_sit,sit,VitalDB + median-3,False,32.662,-12.183,1
+s20_sit,sit,VitalDB + median-3,True,32.662,-11.896,0.98145
+s20_sit,sit,in-domain,False,32.662,3.7083,1
+s20_sit,sit,in-domain,True,32.662,3.454,0.98145
+s20_sit,sit,in-domain + median-3,False,32.662,-4.9435,1
+s20_sit,sit,in-domain + median-3,True,32.662,-4.7209,0.98145
+s21_walk,walk,uncorrected,False,20.359,4.0115,1
+s21_walk,walk,uncorrected,True,20.359,3.9557,0.98253
+s21_walk,walk,cleaning,False,20.359,4.0115,1
+s21_walk,walk,cleaning,True,20.359,3.9557,0.98253
+s21_walk,walk,median-3,False,20.359,-3.1557,1
+s21_walk,walk,median-3,True,20.359,-3.2798,0.98253
+s21_walk,walk,VitalDB,False,20.359,-7.8943,1
+s21_walk,walk,VitalDB,True,20.359,-8.1737,0.98253
+s21_walk,walk,VitalDB + median-3,False,20.359,-8.3063,1
+s21_walk,walk,VitalDB + median-3,True,20.359,-8.4255,0.98253
+s21_walk,walk,in-domain,False,20.359,-1.9602,1
+s21_walk,walk,in-domain,True,20.359,-2.0688,0.98253
+s21_walk,walk,in-domain + median-3,False,20.359,-5.6864,1
+s21_walk,walk,in-domain + median-3,True,20.359,-5.8242,0.98253
+s21_sit,sit,uncorrected,False,27.642,4.0988,1
+s21_sit,sit,uncorrected,True,27.642,4.1398,0.98101
+s21_sit,sit,cleaning,False,27.642,4.0988,1
+s21_sit,sit,cleaning,True,27.642,4.1398,0.98101
+s21_sit,sit,median-3,False,27.642,-4.6953,1
+s21_sit,sit,median-3,True,27.642,-4.6845,0.98101
+s21_sit,sit,VitalDB,False,27.642,-12.168,1
+s21_sit,sit,VitalDB,True,27.642,-11.923,0.98101
+s21_sit,sit,VitalDB + median-3,False,27.642,-12.467,1
+s21_sit,sit,VitalDB + median-3,True,27.642,-12.54,0.98101
+s21_sit,sit,in-domain,False,27.642,1.0517,1
+s21_sit,sit,in-domain,True,27.642,1.0735,0.98101
+s21_sit,sit,in-domain + median-3,False,27.642,-5.6209,1
+s21_sit,sit,in-domain + median-3,True,27.642,-5.6524,0.98101
+s21_run,run,uncorrected,False,21.63,9.8526,1
+s21_run,run,uncorrected,True,21.63,10.125,0.97989
+s21_run,run,cleaning,False,21.63,8.7258,1
+s21_run,run,cleaning,True,21.63,8.9846,0.97989
+s21_run,run,median-3,False,21.63,-3.1561,1
+s21_run,run,median-3,True,21.63,-3.0312,0.97989
+s21_run,run,VitalDB,False,21.63,-8.8473,1
+s21_run,run,VitalDB,True,21.63,-7.7189,0.97989
+s21_run,run,VitalDB + median-3,False,21.63,-9.256,1
+s21_run,run,VitalDB + median-3,True,21.63,-9.1101,0.97989
+s21_run,run,in-domain,False,21.63,-1.6951,1
+s21_run,run,in-domain,True,21.63,-1.5843,0.97989
+s21_run,run,in-domain + median-3,False,21.63,-6.6894,1
+s21_run,run,in-domain + median-3,True,21.63,-6.4593,0.97989
+s22_walk,walk,uncorrected,False,24.202,11.509,1
+s22_walk,walk,uncorrected,True,24.202,11.65,0.98205
+s22_walk,walk,cleaning,False,24.202,9.9161,1
+s22_walk,walk,cleaning,True,24.202,10.034,0.98205
+s22_walk,walk,median-3,False,24.202,-5.9429,1
+s22_walk,walk,median-3,True,24.202,-5.976,0.98205
+s22_walk,walk,VitalDB,False,24.202,-9.8595,1
+s22_walk,walk,VitalDB,True,24.202,-10.89,0.98205
+s22_walk,walk,VitalDB + median-3,False,24.202,-11.255,1
+s22_walk,walk,VitalDB + median-3,True,24.202,-11.215,0.98205
+s22_walk,walk,in-domain,False,24.202,-3.2984,1
+s22_walk,walk,in-domain,True,24.202,-3.4006,0.98205
+s22_walk,walk,in-domain + median-3,False,24.202,-8.7881,1
+s22_walk,walk,in-domain + median-3,True,24.202,-8.7034,0.98205
+s22_run,run,uncorrected,False,23.339,17.791,1
+s22_run,run,uncorrected,True,23.339,17.7,0.98239
+s22_run,run,cleaning,False,23.339,11.806,1
+s22_run,run,cleaning,True,23.339,11.582,0.98239
+s22_run,run,median-3,False,23.339,-4.4818,1
+s22_run,run,median-3,True,23.339,-4.6831,0.98239
+s22_run,run,VitalDB,False,23.339,-10.497,1
+s22_run,run,VitalDB,True,23.339,-10.674,0.98239
+s22_run,run,VitalDB + median-3,False,23.339,-10.913,1
+s22_run,run,VitalDB + median-3,True,23.339,-11.138,0.98239
+s22_run,run,in-domain,False,23.339,-2.9861,1
+s22_run,run,in-domain,True,23.339,-3.1489,0.98239
+s22_run,run,in-domain + median-3,False,23.339,-8.6349,1
+s22_run,run,in-domain + median-3,True,23.339,-8.8664,0.98239
+s22_sit,sit,uncorrected,False,33.736,8.6081,1
+s22_sit,sit,uncorrected,True,33.736,8.6691,0.97872
+s22_sit,sit,cleaning,False,33.736,7.3438,1
+s22_sit,sit,cleaning,True,33.736,7.3787,0.97872
+s22_sit,sit,median-3,False,33.736,-5.3044,1
+s22_sit,sit,median-3,True,33.736,-5.2024,0.97872
+s22_sit,sit,VitalDB,False,33.736,-14.544,1
+s22_sit,sit,VitalDB,True,33.736,-14.661,0.97872
+s22_sit,sit,VitalDB + median-3,False,33.736,-14.954,1
+s22_sit,sit,VitalDB + median-3,True,33.736,-15.033,0.97872
+s22_sit,sit,in-domain,False,33.736,1.9264,1
+s22_sit,sit,in-domain,True,33.736,2.1167,0.97872
+s22_sit,sit,in-domain + median-3,False,33.736,-7.3309,1
+s22_sit,sit,in-domain + median-3,True,33.736,-7.2252,0.97872
+s3_sit,sit,uncorrected,False,38.473,2.4983,1
+s3_sit,sit,uncorrected,True,38.473,2.2331,0.98673
+s3_sit,sit,cleaning,False,38.473,2.4983,1
+s3_sit,sit,cleaning,True,38.473,2.2331,0.98673
+s3_sit,sit,median-3,False,38.473,-6.8577,1
+s3_sit,sit,median-3,True,38.473,-6.972,0.98673
+s3_sit,sit,VitalDB,False,38.473,-19.092,1
+s3_sit,sit,VitalDB,True,38.473,-19.101,0.98673
+s3_sit,sit,VitalDB + median-3,False,38.473,-20.331,1
+s3_sit,sit,VitalDB + median-3,True,38.473,-20.346,0.98673
+s3_sit,sit,in-domain,False,38.473,1.9346,1
+s3_sit,sit,in-domain,True,38.473,1.5631,0.98673
+s3_sit,sit,in-domain + median-3,False,38.473,-6.7855,1
+s3_sit,sit,in-domain + median-3,True,38.473,-6.9323,0.98673
+s3_walk,walk,uncorrected,False,17.565,3.6489,1
+s3_walk,walk,uncorrected,True,17.565,3.4324,0.98153
+s3_walk,walk,cleaning,False,17.565,3.6489,1
+s3_walk,walk,cleaning,True,17.565,3.4324,0.98153
+s3_walk,walk,median-3,False,17.565,-0.39229,1
+s3_walk,walk,median-3,True,17.565,-0.48217,0.98153
+s3_walk,walk,VitalDB,False,17.565,-3.808,1
+s3_walk,walk,VitalDB,True,17.565,-3.7346,0.98153
+s3_walk,walk,VitalDB + median-3,False,17.565,-4.3114,1
+s3_walk,walk,VitalDB + median-3,True,17.565,-4.297,0.98153
+s3_walk,walk,in-domain,False,17.565,2.1516,1
+s3_walk,walk,in-domain,True,17.565,2.0062,0.98153
+s3_walk,walk,in-domain + median-3,False,17.565,-1.051,1
+s3_walk,walk,in-domain + median-3,True,17.565,-1.1148,0.98153
+s3_run,run,uncorrected,False,22.37,7.3886,1
+s3_run,run,uncorrected,True,22.37,7.0708,0.98256
+s3_run,run,cleaning,False,22.37,7.3886,1
+s3_run,run,cleaning,True,22.37,7.0708,0.98256
+s3_run,run,median-3,False,22.37,-2.4677,1
+s3_run,run,median-3,True,22.37,-2.5799,0.98256
+s3_run,run,VitalDB,False,22.37,-7.4436,1
+s3_run,run,VitalDB,True,22.37,-7.513,0.98256
+s3_run,run,VitalDB + median-3,False,22.37,-8.3653,1
+s3_run,run,VitalDB + median-3,True,22.37,-8.36,0.98256
+s3_run,run,in-domain,False,22.37,3.1895,1
+s3_run,run,in-domain,True,22.37,2.9366,0.98256
+s3_run,run,in-domain + median-3,False,22.37,-3.5821,1
+s3_run,run,in-domain + median-3,True,22.37,-3.6692,0.98256
+s4_sit,sit,uncorrected,False,25.292,94.983,1
+s4_sit,sit,uncorrected,True,25.292,78.23,0.77239
+s4_sit,sit,cleaning,False,25.292,60.217,1
+s4_sit,sit,cleaning,True,25.292,51.015,0.77239
+s4_sit,sit,median-3,False,25.292,9.8067,1
+s4_sit,sit,median-3,True,25.292,4.2703,0.77239
+s4_sit,sit,VitalDB,False,25.292,-6.8051,1
+s4_sit,sit,VitalDB,True,25.292,-9.1135,0.77239
+s4_sit,sit,VitalDB + median-3,False,25.292,-8.5864,1
+s4_sit,sit,VitalDB + median-3,True,25.292,-10.406,0.77239
+s4_sit,sit,in-domain,False,25.292,3.7378,1
+s4_sit,sit,in-domain,True,25.292,4.0648,0.77239
+s4_sit,sit,in-domain + median-3,False,25.292,-1.3299,1
+s4_sit,sit,in-domain + median-3,True,25.292,-2.6137,0.77239
+s4_run,run,uncorrected,False,21.66,106.87,1
+s4_run,run,uncorrected,True,21.66,98.496,0.91328
+s4_run,run,cleaning,False,21.66,67.923,1
+s4_run,run,cleaning,True,21.66,62.212,0.91328
+s4_run,run,median-3,False,21.66,15.761,1
+s4_run,run,median-3,True,21.66,14.45,0.91328
+s4_run,run,VitalDB,False,21.66,-6.8176,1
+s4_run,run,VitalDB,True,21.66,-7.1572,0.91328
+s4_run,run,VitalDB + median-3,False,21.66,-8.136,1
+s4_run,run,VitalDB + median-3,True,21.66,-8.1877,0.91328
+s4_run,run,in-domain,False,21.66,-1.88,1
+s4_run,run,in-domain,True,21.66,-1.8082,0.91328
+s4_run,run,in-domain + median-3,False,21.66,-6.12,1
+s4_run,run,in-domain + median-3,True,21.66,-5.7346,0.91328
+s4_walk,walk,uncorrected,False,20.704,230.31,1
+s4_walk,walk,uncorrected,True,20.704,,0.28811
+s4_walk,walk,cleaning,False,20.704,144.12,1
+s4_walk,walk,cleaning,True,20.704,,0.28811
+s4_walk,walk,median-3,False,20.704,49.691,1
+s4_walk,walk,median-3,True,20.704,,0.28811
+s4_walk,walk,VitalDB,False,20.704,5.5305,1
+s4_walk,walk,VitalDB,True,20.704,,0.28811
+s4_walk,walk,VitalDB + median-3,False,20.704,1.8266,1
+s4_walk,walk,VitalDB + median-3,True,20.704,,0.28811
+s4_walk,walk,in-domain,False,20.704,7.1567,1
+s4_walk,walk,in-domain,True,20.704,,0.28811
+s4_walk,walk,in-domain + median-3,False,20.704,3.3798,1
+s4_walk,walk,in-domain + median-3,True,20.704,,0.28811
+s5_walk,walk,uncorrected,False,17.714,56.721,1
+s5_walk,walk,uncorrected,True,17.714,57.253,0.97995
+s5_walk,walk,cleaning,False,17.714,38.308,1
+s5_walk,walk,cleaning,True,17.714,38.576,0.97995
+s5_walk,walk,median-3,False,17.714,5.1501,1
+s5_walk,walk,median-3,True,17.714,5.287,0.97995
+s5_walk,walk,VitalDB,False,17.714,-5.0377,1
+s5_walk,walk,VitalDB,True,17.714,-5.1774,0.97995
+s5_walk,walk,VitalDB + median-3,False,17.714,-5.9966,1
+s5_walk,walk,VitalDB + median-3,True,17.714,-5.9342,0.97995
+s5_walk,walk,in-domain,False,17.714,0.61386,1
+s5_walk,walk,in-domain,True,17.714,0.68946,0.97995
+s5_walk,walk,in-domain + median-3,False,17.714,-3.0088,1
+s5_walk,walk,in-domain + median-3,True,17.714,-2.9888,0.97995
+s5_run,run,uncorrected,False,16.238,43.527,1
+s5_run,run,uncorrected,True,16.238,41.655,0.94438
+s5_run,run,cleaning,False,16.238,35.027,1
+s5_run,run,cleaning,True,16.238,32.12,0.94438
+s5_run,run,median-3,False,16.238,5.9762,1
+s5_run,run,median-3,True,16.238,5.4836,0.94438
+s5_run,run,VitalDB,False,16.238,-5.0592,1
+s5_run,run,VitalDB,True,16.238,-5.2981,0.94438
+s5_run,run,VitalDB + median-3,False,16.238,-5.3828,1
+s5_run,run,VitalDB + median-3,True,16.238,-5.5398,0.94438
+s5_run,run,in-domain,False,16.238,1.0395,1
+s5_run,run,in-domain,True,16.238,-0.1604,0.94438
+s5_run,run,in-domain + median-3,False,16.238,-3.057,1
+s5_run,run,in-domain + median-3,True,16.238,-3.4983,0.94438
+s5_sit,sit,uncorrected,False,26.212,0.21875,1
+s5_sit,sit,uncorrected,True,26.212,0.23065,0.98433
+s5_sit,sit,cleaning,False,26.212,0.21875,1
+s5_sit,sit,cleaning,True,26.212,0.23065,0.98433
+s5_sit,sit,median-3,False,26.212,-3.3056,1
+s5_sit,sit,median-3,True,26.212,-3.2283,0.98433
+s5_sit,sit,VitalDB,False,26.212,-8.2725,1
+s5_sit,sit,VitalDB,True,26.212,-8.4429,0.98433
+s5_sit,sit,VitalDB + median-3,False,26.212,-9.4727,1
+s5_sit,sit,VitalDB + median-3,True,26.212,-9.4134,0.98433
+s5_sit,sit,in-domain,False,26.212,-0.58712,1
+s5_sit,sit,in-domain,True,26.212,-0.6367,0.98433
+s5_sit,sit,in-domain + median-3,False,26.212,-3.7127,1
+s5_sit,sit,in-domain + median-3,True,26.212,-3.6651,0.98433
+s6_run,run,uncorrected,False,20.257,41.201,1
+s6_run,run,uncorrected,True,20.257,29.19,0.93976
+s6_run,run,cleaning,False,20.257,32.093,1
+s6_run,run,cleaning,True,20.257,27.423,0.93976
+s6_run,run,median-3,False,20.257,-0.97114,1
+s6_run,run,median-3,True,20.257,-1.5815,0.93976
+s6_run,run,VitalDB,False,20.257,-11.479,1
+s6_run,run,VitalDB,True,20.257,-11.791,0.93976
+s6_run,run,VitalDB + median-3,False,20.257,-12.351,1
+s6_run,run,VitalDB + median-3,True,20.257,-12.376,0.93976
+s6_run,run,in-domain,False,20.257,-3.5459,1
+s6_run,run,in-domain,True,20.257,-3.3774,0.93976
+s6_run,run,in-domain + median-3,False,20.257,-6.553,1
+s6_run,run,in-domain + median-3,True,20.257,-6.788,0.93976
+s6_sit,sit,uncorrected,False,35.847,2.1602,1
+s6_sit,sit,uncorrected,True,35.847,2.074,0.98137
+s6_sit,sit,cleaning,False,35.847,2.1602,1
+s6_sit,sit,cleaning,True,35.847,2.074,0.98137
+s6_sit,sit,median-3,False,35.847,-2.922,1
+s6_sit,sit,median-3,True,35.847,-3.0212,0.98137
+s6_sit,sit,VitalDB,False,35.847,-12.406,1
+s6_sit,sit,VitalDB,True,35.847,-12.467,0.98137
+s6_sit,sit,VitalDB + median-3,False,35.847,-13.099,1
+s6_sit,sit,VitalDB + median-3,True,35.847,-13.192,0.98137
+s6_sit,sit,in-domain,False,35.847,-0.71019,1
+s6_sit,sit,in-domain,True,35.847,-0.84207,0.98137
+s6_sit,sit,in-domain + median-3,False,35.847,-4.7201,1
+s6_sit,sit,in-domain + median-3,True,35.847,-4.8766,0.98137
+s6_walk,walk,uncorrected,False,22.001,132.04,1
+s6_walk,walk,uncorrected,True,22.001,97.586,0.63501
+s6_walk,walk,cleaning,False,22.001,85.823,1
+s6_walk,walk,cleaning,True,22.001,40.398,0.63501
+s6_walk,walk,median-3,False,22.001,35.565,1
+s6_walk,walk,median-3,True,22.001,7.262,0.63501
+s6_walk,walk,VitalDB,False,22.001,4.0496,1
+s6_walk,walk,VitalDB,True,22.001,-1.2544,0.63501
+s6_walk,walk,VitalDB + median-3,False,22.001,1.9415,1
+s6_walk,walk,VitalDB + median-3,True,22.001,-2.3565,0.63501
+s6_walk,walk,in-domain,False,22.001,17.157,1
+s6_walk,walk,in-domain,True,22.001,5.3023,0.63501
+s6_walk,walk,in-domain + median-3,False,22.001,8.1274,1
+s6_walk,walk,in-domain + median-3,True,22.001,0.36309,0.63501
+s7_walk,walk,uncorrected,False,43.301,207.9,1
+s7_walk,walk,uncorrected,True,43.301,,0.22161
+s7_walk,walk,cleaning,False,43.301,144.62,1
+s7_walk,walk,cleaning,True,43.301,,0.22161
+s7_walk,walk,median-3,False,43.301,80.509,1
+s7_walk,walk,median-3,True,43.301,,0.22161
+s7_walk,walk,VitalDB,False,43.301,5.3938,1
+s7_walk,walk,VitalDB,True,43.301,,0.22161
+s7_walk,walk,VitalDB + median-3,False,43.301,2.3502,1
+s7_walk,walk,VitalDB + median-3,True,43.301,,0.22161
+s7_walk,walk,in-domain,False,43.301,29.673,1
+s7_walk,walk,in-domain,True,43.301,,0.22161
+s7_walk,walk,in-domain + median-3,False,43.301,15.578,1
+s7_walk,walk,in-domain + median-3,True,43.301,,0.22161
+s7_run,run,uncorrected,False,32.924,10.063,1
+s7_run,run,uncorrected,True,32.924,10.173,0.9811
+s7_run,run,cleaning,False,32.924,10.063,1
+s7_run,run,cleaning,True,32.924,10.173,0.9811
+s7_run,run,median-3,False,32.924,-11.905,1
+s7_run,run,median-3,True,32.924,-11.851,0.9811
+s7_run,run,VitalDB,False,32.924,-21.009,1
+s7_run,run,VitalDB,True,32.924,-21.233,0.9811
+s7_run,run,VitalDB + median-3,False,32.924,-22.037,1
+s7_run,run,VitalDB + median-3,True,32.924,-22.095,0.9811
+s7_run,run,in-domain,False,32.924,-9.6368,1
+s7_run,run,in-domain,True,32.924,-10.013,0.9811
+s7_run,run,in-domain + median-3,False,32.924,-16.154,1
+s7_run,run,in-domain + median-3,True,32.924,-16.207,0.9811
+s7_sit,sit,uncorrected,False,50.569,9.0152,1
+s7_sit,sit,uncorrected,True,50.569,9.2762,0.98527
+s7_sit,sit,cleaning,False,50.569,1.1787,1
+s7_sit,sit,cleaning,True,50.569,1.353,0.98527
+s7_sit,sit,median-3,False,50.569,-19.221,1
+s7_sit,sit,median-3,True,50.569,-19.224,0.98527
+s7_sit,sit,VitalDB,False,50.569,-32.941,1
+s7_sit,sit,VitalDB,True,50.569,-32.814,0.98527
+s7_sit,sit,VitalDB + median-3,False,50.569,-35.107,1
+s7_sit,sit,VitalDB + median-3,True,50.569,-35.124,0.98527
+s7_sit,sit,in-domain,False,50.569,-14.646,1
+s7_sit,sit,in-domain,True,50.569,-14.552,0.98527
+s7_sit,sit,in-domain + median-3,False,50.569,-26.525,1
+s7_sit,sit,in-domain + median-3,True,50.569,-26.497,0.98527
+s8_sit,sit,uncorrected,False,20.956,99.619,1
+s8_sit,sit,uncorrected,True,20.956,84.077,0.82092
+s8_sit,sit,cleaning,False,20.956,78.825,1
+s8_sit,sit,cleaning,True,20.956,68.233,0.82092
+s8_sit,sit,median-3,False,20.956,20.356,1
+s8_sit,sit,median-3,True,20.956,8.235,0.82092
+s8_sit,sit,VitalDB,False,20.956,-1.3404,1
+s8_sit,sit,VitalDB,True,20.956,-6.1554,0.82092
+s8_sit,sit,VitalDB + median-3,False,20.956,-3.3498,1
+s8_sit,sit,VitalDB + median-3,True,20.956,-7.696,0.82092
+s8_sit,sit,in-domain,False,20.956,12.432,1
+s8_sit,sit,in-domain,True,20.956,4.4979,0.82092
+s8_sit,sit,in-domain + median-3,False,20.956,3.1307,1
+s8_sit,sit,in-domain + median-3,True,20.956,-2.5933,0.82092
+s8_run,run,uncorrected,False,19.807,174.81,1
+s8_run,run,uncorrected,True,19.807,,0.0088384
+s8_run,run,cleaning,False,19.807,138.53,1
+s8_run,run,cleaning,True,19.807,,0.0088384
+s8_run,run,median-3,False,19.807,62.901,1
+s8_run,run,median-3,True,19.807,,0.0088384
+s8_run,run,VitalDB,False,19.807,16.542,1
+s8_run,run,VitalDB,True,19.807,,0.0088384
+s8_run,run,VitalDB + median-3,False,19.807,13.262,1
+s8_run,run,VitalDB + median-3,True,19.807,,0.0088384
+s8_run,run,in-domain,False,19.807,18.741,1
+s8_run,run,in-domain,True,19.807,,0.0088384
+s8_run,run,in-domain + median-3,False,19.807,13.591,1
+s8_run,run,in-domain + median-3,True,19.807,,0.0088384
+s8_walk,walk,uncorrected,False,21.222,192.27,1
+s8_walk,walk,uncorrected,True,21.222,,0.0040984
+s8_walk,walk,cleaning,False,21.222,132.03,1
+s8_walk,walk,cleaning,True,21.222,,0.0040984
+s8_walk,walk,median-3,False,21.222,65.874,1
+s8_walk,walk,median-3,True,21.222,,0.0040984
+s8_walk,walk,VitalDB,False,21.222,20.362,1
+s8_walk,walk,VitalDB,True,21.222,,0.0040984
+s8_walk,walk,VitalDB + median-3,False,21.222,16.818,1
+s8_walk,walk,VitalDB + median-3,True,21.222,,0.0040984
+s8_walk,walk,in-domain,False,21.222,23.567,1
+s8_walk,walk,in-domain,True,21.222,,0.0040984
+s8_walk,walk,in-domain + median-3,False,21.222,18.784,1
+s8_walk,walk,in-domain + median-3,True,21.222,,0.0040984
+s9_walk,walk,uncorrected,False,39.24,205.66,1
+s9_walk,walk,uncorrected,True,39.24,36.769,0.16366
+s9_walk,walk,cleaning,False,39.24,138.06,1
+s9_walk,walk,cleaning,True,39.24,22.532,0.16366
+s9_walk,walk,median-3,False,39.24,71.827,1
+s9_walk,walk,median-3,True,39.24,-6.6239,0.16366
+s9_walk,walk,VitalDB,False,39.24,5.3428,1
+s9_walk,walk,VitalDB,True,39.24,-21.428,0.16366
+s9_walk,walk,VitalDB + median-3,False,39.24,1.2005,1
+s9_walk,walk,VitalDB + median-3,True,39.24,-21.519,0.16366
+s9_walk,walk,in-domain,False,39.24,18.336,1
+s9_walk,walk,in-domain,True,39.24,-7.1692,0.16366
+s9_walk,walk,in-domain + median-3,False,39.24,10.447,1
+s9_walk,walk,in-domain + median-3,True,39.24,-14.315,0.16366
+s9_sit,sit,uncorrected,False,62.185,78.932,1
+s9_sit,sit,uncorrected,True,62.185,56.223,0.8061
+s9_sit,sit,cleaning,False,62.185,48.036,1
+s9_sit,sit,cleaning,True,62.185,30.88,0.8061
+s9_sit,sit,median-3,False,62.185,-16.711,1
+s9_sit,sit,median-3,True,62.185,-19.795,0.8061
+s9_sit,sit,VitalDB,False,62.185,-34.385,1
+s9_sit,sit,VitalDB,True,62.185,-36.608,0.8061
+s9_sit,sit,VitalDB + median-3,False,62.185,-36.253,1
+s9_sit,sit,VitalDB + median-3,True,62.185,-38.134,0.8061
+s9_sit,sit,in-domain,False,62.185,-5.0487,1
+s9_sit,sit,in-domain,True,62.185,-13.817,0.8061
+s9_sit,sit,in-domain + median-3,False,62.185,-22.432,1
+s9_sit,sit,in-domain + median-3,True,62.185,-26.027,0.8061
+s9_run,run,uncorrected,False,33.034,172.07,1
+s9_run,run,uncorrected,True,33.034,128.73,0.09949
+s9_run,run,cleaning,False,33.034,133.9,1
+s9_run,run,cleaning,True,33.034,92.692,0.09949
+s9_run,run,median-3,False,33.034,45.661,1
+s9_run,run,median-3,True,33.034,12.316,0.09949
+s9_run,run,VitalDB,False,33.034,6.1278,1
+s9_run,run,VitalDB,True,33.034,-16.988,0.09949
+s9_run,run,VitalDB + median-3,False,33.034,2.0244,1
+s9_run,run,VitalDB + median-3,True,33.034,-17.692,0.09949
+s9_run,run,in-domain,False,33.034,5.4784,1
+s9_run,run,in-domain,True,33.034,-11.662,0.09949
+s9_run,run,in-domain + median-3,False,33.034,0.86633,1
+s9_run,run,in-domain + median-3,True,33.034,-14.376,0.09949

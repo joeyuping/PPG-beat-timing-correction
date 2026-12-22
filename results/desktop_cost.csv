@@ -1,0 +1,4 @@
+model,parameters_or_nodes,size_kb,median_ms_per_window,p95_ms
+calibrated,202,2.739,0.3666,0.3947
+cnn,20833,88.23,0.4572,0.5454
+random_forest_5,3685848,8.286e+04,23.36,26.3

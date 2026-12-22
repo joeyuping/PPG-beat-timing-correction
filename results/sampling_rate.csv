@@ -1,0 +1,16 @@
+setting,model,interp,32,64,128,250,500
+-,adaptive_median3_only,False,9.1898,3.2169,2.8737,2.7007,2.6189
+-,adaptive_median3_only,True,2.0642,2.3198,2.3896,2.4111,2.553
+-,clean_only,False,20.204,11.788,8.1906,6.9453,7.1189
+-,clean_only,True,5.1894,6.256,6.3605,6.4508,7.0082
+-,raw_ppg,False,20.692,12.513,9.0418,7.9141,8.2284
+-,raw_ppg,True,5.9485,7.1128,7.3136,7.4081,8.1096
+retrained,calibrated,True,1.3495,1.4337,1.3947,1.3919,
+retrained,cnn,True,1.5828,1.5512,1.6106,1.5724,
+retrained,random_forest,True,1.5075,1.5967,1.574,1.5834,
+trained@500,calibrated,False,1.7771,1.4211,1.3896,1.4082,1.408
+trained@500,calibrated,True,1.3065,1.397,1.3961,1.4094,1.4118
+trained@500,cnn,False,2.2003,1.8468,1.5417,1.4792,1.5686
+trained@500,cnn,True,1.4742,1.5466,1.5408,1.5303,1.5889
+trained@500,random_forest,False,2.9708,2.1701,1.7375,1.6803,1.7019
+trained@500,random_forest,True,1.4651,1.5558,1.5592,1.5697,1.6337

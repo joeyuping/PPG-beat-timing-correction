@@ -1,0 +1,3 @@
+.pio/
+src/test_data.h
+host/test_host

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppg2ecg"
+version = "1.0.0"
+description = "ECG-equivalent heart rate variability from PPG by learned beat-timing correction"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "joblib>=1.3",
+    "neurokit2>=0.2.7",
+    "onnxruntime>=1.17",
+]
+
+[project.optional-dependencies]
+train = ["torch>=2.1", "onnx>=1.15"]
+# everything needed to reproduce the paper; vitaldb 1.7.x shifts load_case() output by a few hundred ms, 1.6.0 rebuilds
+# the cohorts exactly
+paper = ["torch>=2.1", "onnx>=1.15", "vitaldb==1.6.0", "wfdb>=4.1", "matplotlib>=3.7", "pytest>=7"]
+
+[project.scripts]
+ppg2ecg = "ppg2ecg.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

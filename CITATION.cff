@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "ECG-equivalent HRV from PPG by learned beat-timing correction"
+message: "If you use this software, please cite the paper below."
+type: software
+version: 1.0.0
+license: MIT
+authors:
+  - {family-names: Chang, given-names: Yu Ping}
+  - {family-names: Yu, given-names: Sung-Nien}
+preferred-citation:
+  type: conference-paper
+  title: "Toward ECG-Equivalent HRV from PPG: A Data-Driven Beat Timing Correction Framework"
+  authors:
+    - {family-names: Chang, given-names: Yu Ping}
+    - {family-names: Yu, given-names: Sung-Nien}
+  collection-title: "2026 IEEE-EMBS International Conference on Body Sensor Networks (BSN)"
+  year: 2026

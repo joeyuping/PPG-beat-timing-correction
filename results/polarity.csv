@@ -1,0 +1,7 @@
+cohort,rule,n,median,mean,same_choice
+less strict,ecg,652,8.6304,18.409,0.44018
+less strict,skewness,647,4.8815,16.755,0.44018
+strict,ecg,412,0.60173,1.4417,0.79612
+strict,skewness,412,0.53007,1.4024,0.79612
+wearable,ecg,64,11.77,17.378,0.69231
+wearable,skewness,65,11.849,17.991,0.69231

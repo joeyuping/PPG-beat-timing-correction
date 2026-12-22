@@ -1,0 +1,25 @@
+method,length_s,mae,median,rel_median_pct,n,index
+calibrated,60,1.3951,0.53662,16.372,1648,rmssd_ms
+calibrated,120,1.3896,0.55297,15.293,824,rmssd_ms
+cleaning only,60,6.85,2.702,79.146,1648,rmssd_ms
+cleaning only,120,6.9715,3.1488,88.075,824,rmssd_ms
+cnn,60,1.6096,0.75475,22.133,1648,rmssd_ms
+cnn,120,1.5416,0.70132,20.468,824,rmssd_ms
+median-3 only,60,2.685,1.4106,41.539,1648,rmssd_ms
+median-3 only,120,2.6642,1.4703,42.979,824,rmssd_ms
+random_forest,60,1.7057,0.86241,26.718,1648,rmssd_ms
+random_forest,120,1.7173,0.88489,27.233,824,rmssd_ms
+uncorrected,60,7.5287,2.7206,79.601,1648,rmssd_ms
+uncorrected,120,7.7957,3.1635,89.453,824,rmssd_ms
+calibrated,60,0.74353,0.29163,4.6459,1648,sdnn_ms
+calibrated,120,0.61003,0.22352,2.7118,824,sdnn_ms
+cleaning only,60,3.1605,1.0588,16.908,1648,sdnn_ms
+cleaning only,120,2.8696,0.90245,12.064,824,sdnn_ms
+cnn,60,0.79144,0.37028,5.9284,1648,sdnn_ms
+cnn,120,0.63408,0.28,3.3907,824,sdnn_ms
+median-3 only,60,1.4865,0.59772,9.9907,1648,sdnn_ms
+median-3 only,120,1.2842,0.50625,6.4627,824,sdnn_ms
+random_forest,60,0.8085,0.33271,5.7739,1648,sdnn_ms
+random_forest,120,0.67,0.25029,3.4301,824,sdnn_ms
+uncorrected,60,3.4288,1.0596,17.36,1648,sdnn_ms
+uncorrected,120,3.1781,0.90978,12.349,824,sdnn_ms

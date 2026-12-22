@@ -1,0 +1,23 @@
+model,post,rmssd_mae,rmssd_bias,beat_time_rmse_ms
+rf | all 21,clean,1.7079,0.20236,9.1184
+rf | all 21,median3,1.4392,-0.52407,11.639
+rf | no position (18),clean,1.9672,0.73205,9.1051
+rf | no position (18),median3,1.5431,-0.16039,12.717
+rf | raw + position (12),clean,2.8233,1.9004,13.554
+rf | raw + position (12),median3,1.8559,0.41334,18.98
+rf | centred + position (12),clean,1.7564,0.27995,9.1136
+rf | centred + position (12),median3,1.4485,-0.47668,12.054
+rf | 4 neighbours raw + centred + position (11),clean,1.7334,0.20375,9.1125
+rf | 4 neighbours raw + centred + position (11),median3,1.4297,-0.56613,11.933
+rf | 7 most important + position (10),clean,1.8116,0.39561,9.1754
+rf | 7 most important + position (10),median3,1.4409,-0.43746,11.855
+rf | 4 centred neighbours + previous + position (8),clean,1.7538,0.29559,9.0247
+rf | 4 centred neighbours + previous + position (8),median3,1.4389,-0.49258,12.042
+rf | 4 centred neighbours + position (7),clean,1.7171,0.30334,9.2799
+rf | 4 centred neighbours + position (7),median3,1.4273,-0.42069,11.591
+rf | 2 centred neighbours + position (5),clean,4.4634,4.0832,9.7157
+rf | 2 centred neighbours + position (5),median3,2.2533,1.2728,22.767
+rf | 4 centred neighbours + fraction (5),clean,1.7019,0.25035,9.2272
+rf | 4 centred neighbours + fraction (5),median3,1.4257,-0.45208,11.943
+rf | 4 centred neighbours (4),clean,2.0681,0.89528,9.1392
+rf | 4 centred neighbours (4),median3,1.5401,-0.11478,12.713
