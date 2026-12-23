@@ -54,7 +54,7 @@ def main():
             got = hrv_metrics(t, ibi, frequency=True)
             rows.append({"case": case, "subject": g.subject.iloc[0], "fold": folds[idx[0]], "stage": stage,
                          "n_beats_changed": int(abs(len(kub_t) - len(ppg_t))),
-                         **{f"abs_err_{k}": abs(got[k] - ref[k]) for k in TARGETS + ["lf_hf_ratio", "hf_power_ms2"]}})
+                         **{f"err_{k}": got[k] - ref[k] for k in TARGETS + ["lf_hf_ratio", "hf_power_ms2"]}})
         feats.append({"case": case, "fold": folds[idx[0]], **window_descriptors(raw_ibi),
                       **{f"ecg_{k}": ref[k] for k in TARGETS}})
     F = pd.DataFrame(feats)
@@ -72,10 +72,10 @@ def main():
                 pred[tgt][te] = np.expm1(p) if tgt != "mean_hr_bpm" else p
         for i, case in enumerate(F.case):
             rows.append({"case": case, "fold": F.fold[i], "stage": name,
-                         **{f"abs_err_{t}": abs(pred[t][i] - F[f"ecg_{t}"][i]) for t in TARGETS}})
+                         **{f"err_{t}": pred[t][i] - F[f"ecg_{t}"][i] for t in TARGETS}})
     d = pd.DataFrame(rows)
     d.to_csv(RESULTS / "baselines_by_window.csv", index=False, float_format="%.5g")
-    s = d.groupby("stage")[[c for c in d.columns if c.startswith("abs_err_")]].mean()
+    s = d.set_index("stage").filter(like="err_").abs().groupby("stage").mean()
     pd.set_option("display.width", 200)
     print(s.round(3).to_string())
     print("Kubios changed the beat count in", int((d[d.stage == 'kubios'].n_beats_changed > 0).sum()), "of", d.case.nunique(), "segments")

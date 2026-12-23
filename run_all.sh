@@ -16,8 +16,9 @@ py benchmarks/less_strict.py          # Table III, VitalDB columns
 py benchmarks/wearable_ptt.py         # Table III, wearable columns
 py benchmarks/wearable_dalia.py       # Table III, PPG-DaLiA columns
 py benchmarks/gate.py                 # validity gate, processing stages
-py benchmarks/sampling_rate.py        # Fig. 3a
-py benchmarks/causal.py               # Fig. 3b
+py benchmarks/sampling_rate.py        # Fig. 2a
+py benchmarks/causal.py               # Fig. 2b
 py benchmarks/window_length.py        # 60-s and 120-s windows
 py benchmarks/polarity.py             # polarity without the ECG
 py benchmarks/paper_assets.py         # LaTeX tables and PDF figures -> paper/
+py benchmarks/extended_tables.py      # extended results -> paper/tables/s_*.tex

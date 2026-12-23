@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Waveform validity gate (ppg2ecg.quality) and noise removal versus correction (Supplementary S6 and S7).
+"""Waveform validity gate (ppg2ecg.quality) and noise removal versus correction.
 
     calibrate  derive ppg2ecg.quality.PPG_RULES from the 40 clean windows in cohorts/gate_calibration_windows.txt
     accept     share of 8-s segments accepted: clean VitalDB windows of other patients, wearable recordings by activity,

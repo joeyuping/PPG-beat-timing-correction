@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Choosing the PPG polarity without the ECG (Supplementary S9).
+"""Choosing the PPG polarity without the ECG.
 
     ecg       the orientation whose peaks follow the R peaks with the more stable, physiological delay
     skewness  the orientation in which the band-passed PPG is positively skewed (PPG only; used in the paper)

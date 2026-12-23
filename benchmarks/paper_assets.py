@@ -3,7 +3,7 @@
 
     python benchmarks/paper_assets.py [output folder, default paper]      -> <folder>/tables, <folder>/figures
 
-Table II (learners), Table III (robustness), Table IV (deploy); Fig. 2 (tradeoff), Fig. 3 (deployment). Tables I and V
+Table II (learners), Table III (robustness), Table IV (deploy); Fig. 1 (tradeoff), Fig. 2 (deployment). Tables I and V
 are descriptive.
 """
 import json
@@ -42,21 +42,33 @@ def write(path, lines):
 
 def learners(tab):
     s = pd.read_csv(RESULTS / "strict_summary.csv").set_index(["model", "post"])
-    rows = [("uncorrected", "Uncorrected PRV"), ("median3", "Adaptive median-3"), None,
+    b = pd.read_csv(RESULTS / "baselines_by_window.csv").set_index("stage").filter(like="err_")
+    mae, bias = b.abs().groupby("stage").mean(), b.groupby("stage").mean()
+    rows = [("uncorrected", "Uncorrected PRV"), ("median3", "Adaptive median-3"),
+            ("kubios", "Kubios correction~\\cite{lipponenRobustAlgorithm2019}"),
+            ("direct_rf", "Direct regression (13)~\\cite{xuRealtimeIntelligentOndevice2024}"), None,
             ("ridge", "Ridge (21)"), ("knn", "$k$-NN (21)"), ("hgb", "HGB (21)" + BSN),
             ("gradient_boosting", "Gradient boosting (21)"), ("extra_trees", "Extra trees (21)"),
             ("random_forest_21", "Random forest (21)"), ("random_forest_5", "Random forest (5)"), None,
             ("cnn_w2", "Dilated CNN"), ("calibrated_w2", "Calibrated linear")]
     keys = [r for r in rows if r]
     at = {"uncorrected": ("uncorrected", "none"), "median3": ("uncorrected", "median3")}
-    get = lambda c: [s.loc[at.get(k, (k, "clean")), c] for k, _ in keys]  # noqa: E731
+    base = ("kubios", "direct_rf")                         # no corrected beat times
+
+    def get(c):
+        kind, _, index = c.partition("_")
+        other = {"mae": mae, "bias": bias}.get(kind)
+        return [np.nan if k in base and other is None else other.loc[k, f"err_{index}"] if k in base
+                else s.loc[at.get(k, (k, "clean")), c] for k, _ in keys]
+
     time = get("beat_time_rmse_ms")
     time[1] = np.nan                                       # re-integrated smoothed intervals drift
     cols = [bold_min(get("mae_mean_hr_bpm"), 3, (0, 1)), bold_min(get("mae_sdnn_ms"), 2, (0, 1)),
             bold_min(get("mae_rmssd_ms"), 2, (0, 1)), [signed(x) for x in get("bias_rmssd_ms")],
             bold_min(get("mae_hf_power_ms2"), 2, (0, 1)), bold_min(get("mae_lf_hf_ratio"), 2, (0, 1)),
             bold_min(time, 1, (0, 1)),
-            bold_min([np.nan if k in at else s.loc[(k, "median3"), "mae_rmssd_ms"] for k, _ in keys], 2, (0, 1))]
+            bold_min([mae.loc["kubios+med3", "err_rmssd_ms"] if k == "kubios" else np.nan if k in at or k in base
+                      else s.loc[(k, "median3"), "mae_rmssd_ms"] for k, _ in keys], 2, (0, 1))]
     lines = [r"\setlength{\tabcolsep}{2.6pt}", r"\begin{tabular}{@{}lcccccccc@{}}", r"\toprule",
              r" & Mean HR & SDNN & \multicolumn{2}{c}{RMSSD} & HF & LF/HF & Beat time & RMSSD \\", r"\cmidrule(lr){4-5}",
              r" & (bpm) & (ms) & MAE & bias & (ms$^2$) & & RMSE (ms) & + median-3 \\", r"\midrule"]
