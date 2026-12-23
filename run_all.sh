@@ -8,7 +8,7 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SEP=';' ;; *) SEP=':' ;; esac
 export PYTHONPATH="src${SEP}benchmarks" PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8
 py() { echo "=== $(date +%H:%M:%S) $*"; python -W ignore "$@"; }
 
-py benchmarks/learners.py run         # Table II, Fig. 2, Table S-ablation
+py benchmarks/learners.py run         # Table II, Fig. 1, ablations
 py benchmarks/learners.py features    # five-feature set
 py benchmarks/learners.py cost        # Table IV, desktop
 py benchmarks/baselines.py            # Kubios correction, direct regression of HRV

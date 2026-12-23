@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Learners, training objective and ablations on the strict cohort (Table II, Fig. 2), and desktop cost (Table IV).
+"""Learners, training objective and ablations on the strict cohort (Table II, Fig. 1), and desktop cost (Table IV).
 
 412 windows, one per patient; every model uses the same five patient-level folds. Out-of-fold predictions are cached
 in results/models/oof. Models of the paper:
