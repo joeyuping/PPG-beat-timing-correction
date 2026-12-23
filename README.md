@@ -3,7 +3,7 @@
 Code, trained models and results for
 
 > Y. P. Chang and S.-N. Yu, "From Pulse Rate Variability to ECG-Equivalent HRV on Wearables: A Systematic Evaluation of
-> Learned Beat-Timing Correction," submitted to the *IEEE Open Journal of Engineering in Medicine and Biology*.
+> Learned Beat-Timing Correction," manuscript in preparation, 2026.
 > Extends: Y. P. Chang and S.-N. Yu, "Toward ECG-Equivalent HRV from PPG: A Data-Driven Beat Timing Correction
 > Framework," IEEE-EMBS BSN 2026.
 
