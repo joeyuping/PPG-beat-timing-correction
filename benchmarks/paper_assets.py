@@ -3,7 +3,7 @@
 
     python benchmarks/paper_assets.py [output folder, default paper]      -> <folder>/tables, <folder>/figures
 
-Table II (learners), Table III (robustness), Table IV (deploy); Fig. 1 (tradeoff), Fig. 2 (deployment). Tables I and V
+Table II (learners), Table III (robustness), Table IV (deploy); Fig. 1 (example), Fig. 2 (tradeoff), Fig. 3 (deployment). Tables I and V
 are descriptive.
 """
 import json
@@ -146,6 +146,18 @@ def style(ax, title):
     ax.set_title(title, loc="left", fontsize=8)
 
 
+def example(plt, out):
+    d = pd.read_csv(RESULTS / "example_window.csv")
+    fig, ax = plt.subplots(figsize=(3.4, 1.9), constrained_layout=True)
+    ax.plot(d.beat, d.ppg_ms, "-", color=GREY, lw=1.0, label="PPG, uncorrected")
+    ax.plot(d.beat, d.ecg_ms, "k-", lw=1.4, label="ECG")
+    ax.plot(d.beat, d.corrected_ms, "-", color=BLUE, lw=1.6, label="PPG, corrected")
+    ax.set(xlabel="Beat", ylabel="Interval (ms)", xlim=(0, len(d) + 1))
+    ax.legend(fontsize=6.5, frameon=False, loc="upper left")
+    style(ax, "")
+    fig.savefig(out / "example.pdf")
+
+
 def tradeoff(plt, out):
     s = pd.read_csv(RESULTS / "strict_summary.csv")
     s = s[s.post == "clean"].set_index("model")
@@ -214,7 +226,7 @@ def main():
         (out / sub).mkdir(parents=True, exist_ok=True)
     for f in (learners, robustness, deploy):
         f(out / "tables")
-    for f in (tradeoff, deployment):
+    for f in (example, tradeoff, deployment):
         f(plt, out / "figures")
     print("wrote", out / "tables", "and", out / "figures")
 

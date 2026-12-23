@@ -8,7 +8,8 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SEP=';' ;; *) SEP=':' ;; esac
 export PYTHONPATH="src${SEP}benchmarks" PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8
 py() { echo "=== $(date +%H:%M:%S) $*"; python -W ignore "$@"; }
 
-py benchmarks/learners.py run         # Table II, Fig. 1, ablations
+py benchmarks/learners.py run         # Table II, Fig. 2, ablations
+py benchmarks/example.py              # Fig. 1
 py benchmarks/learners.py features    # five-feature set
 py benchmarks/learners.py cost        # Table IV, desktop
 py benchmarks/baselines.py            # Kubios correction, direct regression of HRV
@@ -16,8 +17,8 @@ py benchmarks/less_strict.py          # Table III, VitalDB columns
 py benchmarks/wearable_ptt.py         # Table III, wearable columns
 py benchmarks/wearable_dalia.py       # Table III, PPG-DaLiA columns
 py benchmarks/gate.py                 # validity gate, processing stages
-py benchmarks/sampling_rate.py        # Fig. 2a
-py benchmarks/causal.py               # Fig. 2b
+py benchmarks/sampling_rate.py        # Fig. 3a
+py benchmarks/causal.py               # Fig. 3b
 py benchmarks/window_length.py        # 60-s and 120-s windows
 py benchmarks/polarity.py             # polarity without the ECG
 py benchmarks/paper_assets.py         # LaTeX tables and PDF figures -> paper/

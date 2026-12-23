@@ -79,18 +79,19 @@ ppg2ecg train --data my_recordings --model calibrated --out my_model.pt      # a
 PYTHONPATH="src:benchmarks" python benchmarks/paper_assets.py       # Windows: "src;benchmarks"
 ```
 
-rebuilds Tables II-IV and Figs. 1-2; `benchmarks/extended_tables.py` writes the extended results (all HRV indices, feature sets,
+rebuilds Tables II-IV and Figs. 1-3; `benchmarks/extended_tables.py` writes the extended results (all HRV indices, feature sets,
 rhythm classes, gate, training regimes, sampling rates retrained, ESP32 per window). With the data in place, `bash run_all.sh` retrains every model and recomputes
 everything (several hours on a desktop CPU; the CNNs and forests take most of it).
 
 | Script in `benchmarks/` | Paper |
 |---|---|
-| `learners.py` | Table II, Fig. 1, loss and model ablations, feature sets, desktop cost (Table IV) |
+| `learners.py` | Table II, Fig. 2, loss and model ablations, feature sets, desktop cost (Table IV) |
+| `example.py` | Fig. 1, example patient |
 | `baselines.py` | Table II, Kubios correction and direct regression of HRV |
 | `less_strict.py` | Table III, VitalDB columns by rhythm |
 | `wearable_ptt.py`, `wearable_dalia.py` | Table III, wearable columns by training regime |
 | `gate.py` | validity gate, noise injection, processing stages |
-| `sampling_rate.py`, `causal.py`, `window_length.py` | Fig. 2, window length |
+| `sampling_rate.py`, `causal.py`, `window_length.py` | Fig. 3, window length |
 | `polarity.py` | PPG polarity without the ECG |
 
 ### Data
