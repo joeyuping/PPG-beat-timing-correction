@@ -29,7 +29,8 @@ RMSSD error (ms) against the ECG, patients or subjects held out:
 
 - Trained on anesthetized patients only, seven of eight learners (all but k-NN) raised the error of seated adults; the calibrated
   model doubled it. Use the model trained on data like yours, or retrain.
-- Median-3 after correction lowered the error during anesthesia; interval cleaning is better at rest and on the wrist.
+- Median-3 after correction lowered the error of most learners during anesthesia, but not that of the default model on clean
+  recordings (1.41 to 1.48 ms); interval cleaning is better at rest and on the wrist.
 - In irregular rhythm the correction is not reliable. Flag such windows instead of correcting them.
 - On the wrist data the validity gate accepted 19 % of the recording time.
 
