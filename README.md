@@ -74,15 +74,23 @@ ppg2ecg train --data my_recordings --model calibrated --out my_model.pt      # a
 
 ## Reproduce the paper
 
-`results/` holds the per-window errors behind every table and figure. Without any data,
+Get the four data sets (next section), then:
 
 ```bash
-PYTHONPATH="src:benchmarks" python benchmarks/paper_assets.py       # Windows: "src;benchmarks"
+pip install -e ".[paper]"
+python reproduce.py --check      # packages and data in place?
+python reproduce.py --quick      # ridge regression and the calibrated linear model on every cohort, about 15 minutes
+python reproduce.py              # everything: beat times, all models, tables, figures, comparison with the published numbers
 ```
 
-rebuilds Tables II-V and Figs. 1-3; `benchmarks/extended_tables.py` writes the extended results (all HRV indices, feature sets,
-rhythm classes, gate, training regimes, sampling rates retrained, ESP32 per window). With the data in place, `bash run_all.sh` retrains every model and recomputes
-everything (several hours on a desktop CPU; the CNNs and forests take most of it).
+The full run takes many hours on a desktop CPU; it can be stopped and started again, and resumes where it was. Results go to `reproduced/`, and
+`reproduced/comparison.csv` lists each learner's error next to the published one. `python reproduce.py --help` shows how to run single
+steps or learners; `--jobs 1` needs the least memory. Tree ensembles and networks differ slightly between library versions, so expect
+the same conclusions but not the same last digit. The cross-validation folds are fixed in `cohorts/folds.csv`. The ESP32 times need the
+board ([`embedded/esp32`](embedded/esp32)); the tables use the measured ones.
+
+Without any data, `python reproduce.py --tables` rebuilds Tables II-V, Figs. 1-3 and the extended tables from the published per-window
+errors in `results/`.
 
 | Script in `benchmarks/` | Paper |
 |---|---|
@@ -90,7 +98,8 @@ everything (several hours on a desktop CPU; the CNNs and forests take most of it
 | `example.py` | Fig. 1, example patient |
 | `baselines.py` | Table II, Kubios correction and direct regression of HRV |
 | `agreement.py` | Tables II-III, constant and recalibrated baselines; agreement statistics, confidence intervals, paired tests (no data needed; run before `paper_assets.py`) |
-| `systematic_run.py`, `systematic.py`, `systematic_nets.py`, `systematic_report.py` | Tables III and V, Fig. 3b: all eight learners on all cohorts, from beat times (`data/beats.npz`, not included) |
+| `prepare_beats.py` | beat times of the four cohorts from the raw recordings, the input of the next row |
+| `systematic_run.py`, `systematic.py`, `systematic_nets.py`, `systematic_report.py` | Tables III and V, Fig. 3b: all eight learners on all cohorts |
 | `less_strict.py`, `wearable_ptt.py`, `wearable_dalia.py` | baselines of Table III and the two compact learners from the raw recordings |
 | `gate.py` | validity gate, noise injection, processing stages |
 | `sampling_rate.py`, `causal.py`, `window_length.py` | Fig. 3a, window length |

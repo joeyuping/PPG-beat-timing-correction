@@ -160,7 +160,7 @@ def main():
                 for f in (out / "systematic").glob(f"*_{n}*.csv"):
                     f.unlink()
         if not done or a.force:
-            run(script + (learners if name == "systematic" else []), out, a.jobs)
+            run(script + ((["--main"] if a.quick else []) + learners if name == "systematic" else []), out, a.jobs)
     if "compare" in steps:
         print("\n=== compare with the published results")
         compare(out)

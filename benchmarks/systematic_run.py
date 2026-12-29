@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Train and score learners on every cohort: python benchmarks/systematic_run.py data/beats.npz [learner ...]
+"""Train and score learners on every cohort: python benchmarks/systematic_run.py data/beats.npz [--main] [learner ...]
 
 beats.npz comes from prepare_beats.py. Writes <PPG2ECG_RESULTS>/systematic/*.csv; finished files are kept, so an interrupted
-run resumes. PPG2ECG_JOBS sets the parallel workers of the feature learners.
+run resumes. --main leaves out the extra seeds and the networks without the RMSSD term.
+PPG2ECG_JOBS sets the parallel workers of the feature learners.
 """
 import os
 import sys
@@ -17,7 +18,7 @@ JOBS = int(os.environ.get("PPG2ECG_JOBS", max(1, (os.cpu_count() or 2) // 2)))
 TASKS = ("strict", "skew", "less", "transfer", "indomain", "mixed")
 
 
-def main(beats, names):
+def main(beats, names, extra=True):
     C, out = S.Cohorts(beats).use_folds(), Path(os.environ.get("PPG2ECG_RESULTS", "results")) / "systematic"
 
     def log(m):
@@ -31,6 +32,8 @@ def main(beats, names):
 
         S.experiment(C, n, make(), out, TASKS, log=log)
         S.causal(C, n, (N.CausalCalibrated if n == "calibrated" else N.CausalNet) if net else lambda L: S.causal_learner(n, L, jobs=JOBS), out, log=log)
+        if not extra:
+            continue
         if n not in ("ridge", "knn", "hgb"):
             for seed in (43, 44):
                 S.experiment(C, n, make(seed), out, ("strict",), tag=f"_s{seed}", log=log)
@@ -39,4 +42,5 @@ def main(beats, names):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:] or LEARNERS)
+    args = [x for x in sys.argv[2:] if x != "--main"]
+    main(sys.argv[1], args or LEARNERS, extra="--main" not in sys.argv)
