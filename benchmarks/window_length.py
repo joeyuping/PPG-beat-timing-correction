@@ -13,9 +13,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from common import RESULTS, STRICT, strict_fold_models
+from common import RESULTS, STRICT, strict_fold_models, strict_folds
 from ppg2ecg.dataset import Segment, build_table, load_cohort, segment_table
-from ppg2ecg.evaluation import case_folds, score_segment
+from ppg2ecg.evaluation import score_segment
 
 LENGTHS = (60, 120, 300)
 STAGES = {"raw_ppg": "uncorrected", "clean_only": "cleaning only", "adaptive_median3_only": "median-3 only",
@@ -36,7 +36,7 @@ def pieces(seg: Segment, length_s: float) -> list[Segment]:
 def main():
     segs = load_cohort(STRICT)
     table = build_table(segs)
-    folds = case_folds(table, 5)
+    folds = strict_folds(table)
     fold_of = dict(zip(table.case, folds))
     rows = []
     for k in range(5):

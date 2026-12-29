@@ -4,7 +4,7 @@
     python benchmarks/paper_assets.py [output folder, default paper]      -> <folder>/tables, <folder>/figures
 
 Table II (learners), Table III (robustness), Table IV (deploy); Fig. 1 (example), Fig. 2 (tradeoff), Fig. 3 (deployment). Tables I and V
-are descriptive.
+are descriptive. Run benchmarks/agreement.py first.
 """
 import json
 import sys
@@ -14,7 +14,6 @@ import numpy as np
 import pandas as pd
 
 from common import RESULTS
-from wearable_dalia import summary as dalia_summary
 
 ROOT = Path(__file__).resolve().parents[1]
 BLUE, ORANGE, GREEN, GREY = "#2a6fdb", "#d9822b", "#3a9a5b", "#8c8c8c"
@@ -36,6 +35,11 @@ def bold_min(values, nd=2, skip=()):
     return ["\\textbf{" + num(x, nd) + "}" if u and round(x, nd) == best else num(x, nd) for x, u in zip(v, use)]
 
 
+def bold_max(values, nd=2):
+    best = round(max(values), nd)
+    return ["\\textbf{" + num(x, nd) + "}" if round(x, nd) == best else num(x, nd) for x in values]
+
+
 def write(path, lines):
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -44,34 +48,42 @@ def learners(tab):
     s = pd.read_csv(RESULTS / "strict_summary.csv").set_index(["model", "post"])
     b = pd.read_csv(RESULTS / "baselines_by_window.csv").set_index("stage").filter(like="err_")
     mae, bias = b.abs().groupby("stage").mean(), b.groupby("stage").mean()
-    rows = [("uncorrected", "Uncorrected PRV"), ("median3", "Adaptive median-3"),
+    ccc = pd.read_csv(RESULTS / "concordance.csv").set_index("model").ccc_rmssd
+    g = pd.read_csv(RESULTS / "agreement.csv").set_index(["method", "index"])
+    rows = [("constant", "Constant$^{a}$"), ("uncorrected", "Uncorrected PRV, no cleaning"),
+            ("cleaned", "Uncorrected PRV, cleaned"), ("median3", "Adaptive median-3"), ("recalibrated", "Recalibrated median-3$^{b}$"),
             ("kubios", "Kubios correction~\\cite{lipponenRobustAlgorithm2019}"),
-            ("direct_rf", "Direct regression (13)~\\cite{xuRealtimeIntelligentOndevice2024}"), None,
+            ("direct_rf", "Direct regression (13)$^{c}$"), None,
             ("ridge", "Ridge (21)"), ("knn", "$k$-NN (21)"), ("hgb", "HGB (21)" + BSN),
             ("gradient_boosting", "Gradient boosting (21)"), ("extra_trees", "Extra trees (21)"),
             ("random_forest_21", "Random forest (21)"), ("random_forest_5", "Random forest (5)"), None,
             ("cnn_w2", "Dilated CNN"), ("calibrated_w2", "Calibrated linear")]
     keys = [r for r in rows if r]
-    at = {"uncorrected": ("uncorrected", "none"), "median3": ("uncorrected", "median3")}
+    at = {"uncorrected": ("uncorrected", "none"), "cleaned": ("uncorrected", "clean"), "median3": ("uncorrected", "median3")}
+    free = ("constant", "recalibrated")                    # estimate one index at a time, no beats
+    plain = tuple(i for i, (k, _) in enumerate(keys) if k in at or k in free)      # not in the running for bold
     base = ("kubios", "direct_rf")                         # no corrected beat times
 
     def get(c):
         kind, _, index = c.partition("_")
         other = {"mae": mae, "bias": bias}.get(kind)
-        return [np.nan if k in base and other is None else other.loc[k, f"err_{index}"] if k in base
+        return [(g.loc[(k, index), kind] if kind in g and (k, index) in g.index else np.nan) if k in free
+                else np.nan if k in base and other is None else other.loc[k, f"err_{index}"] if k in base
                 else s.loc[at.get(k, (k, "clean")), c] for k, _ in keys]
 
     time = get("beat_time_rmse_ms")
-    time[1] = np.nan                                       # re-integrated smoothed intervals drift
-    cols = [bold_min(get("mae_mean_hr_bpm"), 3, (0, 1)), bold_min(get("mae_sdnn_ms"), 2, (0, 1)),
-            bold_min(get("mae_rmssd_ms"), 2, (0, 1)), [signed(x) for x in get("bias_rmssd_ms")],
-            bold_min(get("mae_hf_power_ms2"), 2, (0, 1)), bold_min(get("mae_lf_hf_ratio"), 2, (0, 1)),
-            bold_min(time, 1, (0, 1)),
-            bold_min([mae.loc["kubios+med3", "err_rmssd_ms"] if k == "kubios" else np.nan if k in at or k in base
-                      else s.loc[(k, "median3"), "mae_rmssd_ms"] for k, _ in keys], 2, (0, 1))]
-    lines = [r"\setlength{\tabcolsep}{2.6pt}", r"\begin{tabular}{@{}lcccccccc@{}}", r"\toprule",
-             r" & Mean HR & SDNN & \multicolumn{2}{c}{RMSSD} & HF & LF/HF & Beat time & RMSSD \\", r"\cmidrule(lr){4-5}",
-             r" & (bpm) & (ms) & MAE & bias & (ms$^2$) & & RMSE (ms) & + median-3 \\", r"\midrule"]
+    for i in (2, 3):                                       # re-integrated cleaned or smoothed intervals drift
+        time[i] = np.nan
+    cols = [bold_min(get("mae_mean_hr_bpm"), 3, plain), bold_min(get("mae_sdnn_ms"), 2, plain),
+            bold_min(get("mae_rmssd_ms"), 2, plain), [signed(x) for x in get("bias_rmssd_ms")],
+            bold_max([ccc[k] for k, _ in keys]),
+            bold_min(get("mae_hf_power_ms2"), 2, plain), bold_min(get("mae_lf_hf_ratio"), 2, plain),
+            bold_min(time, 1, plain),
+            bold_min([mae.loc["kubios+med3", "err_rmssd_ms"] if k == "kubios" else np.nan if k in at or k in base or k in free
+                      else s.loc[(k, "median3"), "mae_rmssd_ms"] for k, _ in keys], 2, plain)]
+    lines = [r"\setlength{\tabcolsep}{2.6pt}", r"\begin{tabular}{@{}lccccccccc@{}}", r"\toprule",
+             r" & Mean HR & SDNN & \multicolumn{3}{c}{RMSSD} & HF & LF/HF & Beat time & RMSSD \\", r"\cmidrule(lr){4-6}",
+             r" & (bpm) & (ms) & MAE & bias & CCC & (ms$^2$) & & RMSE (ms) & + median-3 \\", r"\midrule"]
     i = 0
     for r in rows:
         if r is None:
@@ -83,38 +95,9 @@ def learners(tab):
 
 
 def robustness(tab):
-    v = pd.read_csv(RESULTS / "less_strict_by_window.csv")
-    n = v.drop_duplicates("window").rhythm.value_counts()
-    v = v.assign(abs=v.err_rmssd_ms.abs()).groupby(["stage", "rhythm"])["abs"].median().unstack()
-    p = pd.read_csv(RESULTS / "ptt_by_record.csv")
-    p = p.assign(abs=p.err_rmssd_ms.abs()).groupby(["stage", "activity"])["abs"].median().unstack()
-    d = dalia_summary(5)
-    rows = [("Uncorrected PRV$^{a}$", "clean_only", "clean_only", "clean_only"),
-            ("Adaptive median-3", "median3_only", "median3_only", "median3_only"),
-            r"\textit{Trained on VitalDB}",
-            ("HGB (21) + median-3" + BSN + "$^{b}$", None, "bsn|hgb21+median3", "bsn|hgb21+median3"),
-            ("Dilated CNN", "cnn", "vitaldb|cnn", "vitaldb|cnn"),
-            ("Calibrated linear", "calibrated", "vitaldb|calibrated", "vitaldb|calibrated"),
-            r"\textit{Trained in domain (held-out subjects)}",
-            ("Dilated CNN", None, "in-domain|cnn", "in-domain|cnn"),
-            ("Calibrated linear", None, "in-domain|calibrated", "in-domain|calibrated"),
-            r"\textit{Trained on VitalDB + wearable data (held-out subjects)}",
-            ("Dilated CNN", None, None, "mixed|cnn"),
-            ("Calibrated linear", None, "mixed|calibrated", "mixed|calibrated")]
-    lines = [r"\setlength{\tabcolsep}{2.4pt}", r"\begin{tabular}{@{}lcccccccc@{}}", r"\toprule",
-             r" & \multicolumn{3}{c}{Less strict VitalDB, by rhythm} & \multicolumn{3}{c}{Wearable (PTT), by activity}"
-             r" & \multicolumn{2}{c}{PPG-DaLiA (5 min)} \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}",
-             f" & Sinus ({n['sinus']}) & Ectopy ({n['ectopy']}) & Irreg.\\ ({n['irregular']}) & Sit & Walk & Run"
-             r" & MAE & bias \\", r"\midrule"]
-    for r in rows:
-        if isinstance(r, str):
-            lines += [r"\midrule", r"\multicolumn{9}{@{}l}{" + r + r"} \\"]
-            continue
-        label, a, b, c = r
-        lines.append(" & ".join([label] + [num(v.loc[a, k]) if a else "---" for k in ("sinus", "ectopy", "irregular")]
-                                + [num(p.loc[b, k], 1) if b else "---" for k in ("sit", "walk", "run")]
-                                + [num(d.loc[c, "abs_rmssd"], 1), signed(d.loc[c, "err_rmssd_ms"], 1)]) + r" \\")
-    write(tab / "robustness.tex", lines + [r"\bottomrule", r"\end{tabular}"])
+    """Tables III and V: every learner on every cohort, results/systematic (systematic.py)."""
+    import systematic_report
+    systematic_report.latex(RESULTS / "systematic", tab)
 
 
 def deploy(tab):
@@ -158,6 +141,10 @@ def example(plt, out):
     fig.savefig(out / "example.pdf")
 
 
+LABEL = {("(a)", "gradient_boosting"): (-4, 2, "right"), ("(a)", "hgb"): (-4, -8, "right"), ("(b)", "hgb"): (-5, -7, "right"),
+         ("(b)", "knn"): (-5, -2, "right"), ("(a)", "knn"): (-2, 5, "center"), ("(b)", "ridge"): (5, -3, "left")}
+
+
 def tradeoff(plt, out):
     s = pd.read_csv(RESULTS / "strict_summary.csv")
     s = s[s.post == "clean"].set_index("model")
@@ -169,7 +156,8 @@ def tradeoff(plt, out):
         f = s.loc[list(names)]
         ax.scatter(f.beat_time_rmse_ms, f[y], s=18, c=GREY, zorder=2, label="Feature learners (squared loss)")
         for k, r in f.iterrows():
-            ax.annotate(names[k], (r.beat_time_rmse_ms, r[y]), fontsize=6.5, color="#555", xytext=(3, 2),
+            dx, dy, ha = LABEL.get((title, k), (4, 2, "left"))
+            ax.annotate(names[k], (r.beat_time_rmse_ms, r[y]), fontsize=6.5, color="#555", xytext=(dx, dy), ha=ha,
                         textcoords="offset points")
         for k, col, name in (("calibrated", BLUE, "Calibrated linear"), ("cnn", ORANGE, "Dilated CNN")):
             g = s.loc[[f"{k}_w{w}" for w in ("0", "0.5", "1", "2", "4")]]
@@ -180,36 +168,40 @@ def tradeoff(plt, out):
         ax.set_ylabel(label)
         style(ax, title)
     axs[1].axhline(0, color="k", lw=0.6)
-    axs[0].legend(fontsize=6.5, frameon=False, loc="upper right")
+    axs[0].set_xlim(right=9.95)
+    axs[1].set_xlim(right=9.95)
+    fig.legend(*axs[0].get_legend_handles_labels(), fontsize=6.5, frameon=False, ncol=3, loc="outside upper center")
     fig.savefig(out / "tradeoff.pdf")
 
 
 def deployment(plt, out):
-    sr, ca = pd.read_csv(RESULTS / "sampling_rate.csv"), pd.read_csv(RESULTS / "causal.csv")
-    ca = ca[ca.post == "clean"]
+    sr = pd.read_csv(RESULTS / "sampling_rate.csv")
     fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 4.2), constrained_layout=True)
     rates = ["32", "64", "128", "250", "500"]
     x = np.arange(len(rates))
-    for m, col, name, causal in (("calibrated", BLUE, "Calibrated linear", "calibrated_stream"),
-                                 ("cnn", ORANGE, "Dilated CNN", "cnn_causal"),
-                                 ("random_forest", GREEN, "Random forest (5)", "rf_causal")):
+    for m, col, name in (("calibrated", BLUE, "Calibrated linear"), ("cnn", ORANGE, "Dilated CNN"),
+                         ("random_forest", GREEN, "Random forest (5)")):
         for interp, ls in ((True, "-"), (False, ":")):
             r = sr[(sr.setting == "trained@500") & (sr.model == m) & (sr.interp == interp)].iloc[0]
             a.plot(x, r[rates].to_numpy(float), ls, marker="o", ms=3.5, color=col, lw=1.4, label=name if interp else None)
-        g = ca[ca.model == causal].sort_values("lookahead")
-        b.plot(g.lookahead.astype(int), g.rmssd_mae, "-o", ms=3.5, color=col, lw=1.4, label=name)
-        b.axhline(ca[ca.model == f"offline_{m}"].rmssd_mae.iloc[0], color=col, lw=0.8, ls="--")
+    for n, lab in (("ridge", None), ("knn", None), ("hgb", None), ("gradient_boosting", None), ("extra_trees", "Other feature learners"),
+                   ("random_forest", "Random forest (5)"), ("cnn", "Dilated CNN"), ("calibrated", "Calibrated linear")):
+        g = pd.read_csv(RESULTS / "systematic" / f"causal_{n}.csv")
+        g = g.assign(a=g.err_rmssd.abs()).groupby("lookahead").a.mean()
+        col = {"random_forest": GREEN, "cnn": ORANGE, "calibrated": BLUE}.get(n, GREY)
+        b.plot(g.index, g, "-o", ms=3.5 if col != GREY else 2.5, color=col, lw=1.4 if col != GREY else 0.9, label=lab)
     a.plot([], [], "k-", lw=1, label="parabolic interpolation")
     a.plot([], [], "k:", lw=1, label="no interpolation")
     a.set_xticks(x, rates)
     a.set(xlabel="PPG sampling rate (Hz)", ylabel="RMSSD MAE (ms)", ylim=(1.2, 3.4))
     a.legend(fontsize=6.2, frameon=False, ncol=2, loc="upper right")
     b.set_yscale("log")
-    b.set_yticks([1.5, 2, 3, 5, 7], ["1.5", "2", "3", "5", "7"])
+    b.set_yticks([1.5, 2, 3, 5, 7, 10], ["1.5", "2", "3", "5", "7", "10"])
     b.minorticks_off()
     b.set_xticks([0, 1, 2])
     b.set(xlabel="Look-ahead (beats)", ylabel="RMSSD MAE (ms)")
-    b.legend(fontsize=6.2, frameon=False, loc="upper right", title="dashed: offline", title_fontsize=6.2)
+    b.legend(fontsize=5.8, frameon=False, loc="upper right", ncol=2, columnspacing=1, handlelength=1.5)
+    b.set_ylim(1.25, 26)
     style(a, "(a)")
     style(b, "(b)")
     fig.savefig(out / "deployment.pdf")
@@ -219,7 +211,7 @@ def main():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
                          "pdf.fonttype": 42})
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "paper")
     for sub in ("tables", "figures"):

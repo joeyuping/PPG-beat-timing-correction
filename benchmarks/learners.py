@@ -27,9 +27,9 @@ from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from common import MODELS, RESULTS, SEED, make, show, strict_table
+from common import MODELS, RESULTS, SEED, make, show, strict_table, strict_folds
 from ppg2ecg.calibrated import DEV_SCALE, CalibratedLinearModel, beat_inputs, descriptors
-from ppg2ecg.evaluation import case_folds, out_of_fold, score_predictions
+from ppg2ecg.evaluation import out_of_fold, score_predictions
 from ppg2ecg.features import ALL_FEATURES, CENTERED_COLS, IBI_COLS, TIME_COLS
 from ppg2ecg.model import DeviationModel
 
@@ -159,7 +159,7 @@ def score_all(specs, table, folds) -> pd.DataFrame:
 
 def run():
     table = strict_table()
-    d = score_all(SPECS, table, case_folds(table, 5))
+    d = score_all(SPECS, table, strict_folds(table))
     d.to_csv(RESULTS / "strict_by_window.csv", index=False, float_format="%.5g")
     ref = d[(d.model == "calibrated_w2") & (d.post == "clean")].set_index("window").err_rmssd_ms.abs()
     rows = []
@@ -179,7 +179,7 @@ def run():
 
 def features():
     table = strict_table()
-    folds = case_folds(table, 5)
+    folds = strict_folds(table)
     d = score_all({f"rf | {k}": (lambda f=f: forest(f, 100)) for k, f in FEATURE_SETS.items()}, table, folds)
     s = d.assign(abs=d.err_rmssd_ms.abs()).groupby(["model", "post"], sort=False).agg(
         rmssd_mae=("abs", "mean"), rmssd_bias=("err_rmssd_ms", "mean"), beat_time_rmse_ms=("beat_time_rmse_ms", "mean"))

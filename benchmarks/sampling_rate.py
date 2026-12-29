@@ -20,10 +20,10 @@ import numpy as np
 import pandas as pd
 from scipy import signal
 
-from common import RESULTS, STRICT, strict_fold_models
+from common import RESULTS, STRICT, strict_fold_models, strict_folds
 from ppg2ecg.dataset import Segment, build_table, load_cohort, load_segment
 from ppg2ecg.detection import bandpass, ppg_peak_candidates
-from ppg2ecg.evaluation import case_folds, score_predictions
+from ppg2ecg.evaluation import score_predictions
 
 RATES = (500, 250, 128, 64, 32)
 RETRAIN = (250, 128, 64, 32)
@@ -79,7 +79,7 @@ def rebuilt(seg, pol: str, rate: int, interp: bool) -> Segment | None:
 def main():
     segs = load_cohort(STRICT)
     base = build_table(segs)
-    base_folds = case_folds(base, 5)
+    base_folds = strict_folds(base)
     fold_of = dict(zip(base.case, base_folds))
     trained500 = {k: strict_fold_models(base, base_folds, k) for k in range(5)}
 

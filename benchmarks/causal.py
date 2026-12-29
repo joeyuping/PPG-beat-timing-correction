@@ -24,9 +24,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from common import RESULTS, strict_fold_models, strict_table
+from common import RESULTS, strict_fold_models, strict_table, strict_folds
 from ppg2ecg.cnn import DEV_SCALE, IBI_SCALE
-from ppg2ecg.evaluation import case_folds, score_predictions
+from ppg2ecg.evaluation import score_predictions
 from ppg2ecg.model import DeviationModel
 
 W = 120                  # trailing context, beats (about 2 min)
@@ -203,7 +203,7 @@ def main():
 
     torch.set_num_threads(4)
     table = strict_table()
-    folds = case_folds(table, 5)
+    folds = strict_folds(table)
     rows = []
 
     def score(te, yhat, model, L):

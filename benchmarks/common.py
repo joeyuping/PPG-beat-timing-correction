@@ -24,6 +24,7 @@ from ppg2ecg.calibrated import CalibratedLinearModel
 from ppg2ecg.cnn import CNNDeviationModel
 from ppg2ecg.dataset import Segment, build_table, load_cohort, load_segment
 from ppg2ecg.detection import bandpass, detect_ecg_r, detect_ppg_peaks, fill_nans, match_ppg_to_ecg
+from ppg2ecg.evaluation import case_folds
 from ppg2ecg.features import ALL_FEATURES
 from ppg2ecg.hrv import hrv_metrics
 from ppg2ecg.ibi import clean_ibi_nan
@@ -76,7 +77,24 @@ def strict_fold_models(table, folds, k, tag="fs500", kinds=("calibrated", "cnn",
     return {kind: fitted(f"strict/{tag}/{kind}_f{k}", kind, table[folds != k]) for kind in kinds}
 
 
+def paper_folds(cohort, names):
+    """The paper's fold of each window (cohorts/folds.csv), or None if a window is not listed there. GroupKFold deals out equal
+    groups differently in different scikit-learn versions, so recomputed folds would not match the paper."""
+    f = pd.read_csv(Path(__file__).resolve().parents[1] / "cohorts" / "folds.csv").query("cohort == @cohort").set_index("window").fold
+    k = f.reindex(names)
+    return None if k.isna().any() else k.to_numpy(int)
+
+
+def strict_folds(table) -> np.ndarray:
+    """Fold per beat of the strict cohort's table."""
+    k = paper_folds("strict", table.case)
+    return case_folds(table, 5) if k is None else k
+
+
 def less_strict_folds(segs) -> np.ndarray:
+    k = paper_folds("less_strict", [s.name for s in segs])
+    if k is not None:
+        return k
     folds = np.zeros(len(segs), int)
     for k, (_, te) in enumerate(GroupKFold(5).split(np.zeros(len(segs)), groups=[s.subject for s in segs])):
         folds[te] = k

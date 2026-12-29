@@ -10,8 +10,7 @@ beats are the stretch whose RMSSDs are closest to those of the whole 300-s windo
 import numpy as np
 import pandas as pd
 
-from common import RESULTS, strict_fold_models, strict_table
-from ppg2ecg.evaluation import case_folds
+from common import RESULTS, strict_fold_models, strict_table, strict_folds
 
 WINDOW, BEATS = "case5606_start000300_dur0300", 40
 
@@ -22,7 +21,7 @@ def rmssd(x):
 
 def main():
     table = strict_table()
-    folds = case_folds(table, 5)
+    folds = strict_folds(table)
     held_out = dict(zip(table.case, folds))[WINDOW]
     model = strict_fold_models(table, folds, held_out, kinds=("calibrated",))["calibrated"]
     g = table[table.case == WINDOW]

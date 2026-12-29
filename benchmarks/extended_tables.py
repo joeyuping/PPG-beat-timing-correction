@@ -73,7 +73,7 @@ def learners(tab):
           [r" & Mean HR & \multicolumn{2}{c}{SDNN (ms)} & \multicolumn{2}{c}{RMSSD (ms)} & pNN50 & LF & HF & LF/HF & Beat time & \\",
            r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
            r" & (bpm) & MAE & bias & MAE & bias & (\%) & (ms$^2$) & (ms$^2$) & & RMSE (ms) & $p^{a}$ \\"],
-          ["Baselines", row("Uncorrected PRV", "uncorrected", "none"), row("Interval cleaning alone", "uncorrected"),
+          ["Baselines", row("Uncorrected PRV, no cleaning", "uncorrected", "none"), row("Interval cleaning alone", "uncorrected"),
            row("Adaptive median-3 alone", "uncorrected", "median3"), base("Kubios artifact correction", "kubios"),
            base("Kubios + median-3", "kubios+med3"), base("Direct regression, random forest$^{b}$", "direct_rf"),
            base("Direct regression, HGB$^{b}$", "direct_hgb"), None,
@@ -84,6 +84,24 @@ def learners(tab):
            "Ablation of the calibrated linear model, interval cleaning",
            row(r"Global weights, $\lambda=2$", "global_linear"),
            row("Per-window weights, squared error", "interaction_ridge")])
+
+
+def agreement(tab):
+    a = pd.read_csv(RESULTS / "agreement.csv").set_index(["index", "method"])
+    names = (("constant", "Constant"), ("recalibrated", "Recalibrated median-3"), ("uncorrected", "Uncorrected, no cleaning"),
+             ("median3", "Adaptive median-3"), ("cnn", "Dilated CNN"), ("calibrated", "Calibrated linear"))
+    rows = []
+    for x, h in (("rmssd_ms", "RMSSD (ms)"), ("sdnn_ms", "SDNN (ms)"), ("hf_power_ms2", "HF power (ms$^2$)")):
+        rows += ([None] if rows else []) + [h]
+        for k, lab in names:
+            r = a.loc[(x, k)]
+            p = r.p_vs_calibrated
+            rows.append([lab, f"{num(r.mae)} [{num(r.mae_lo)}--{num(r.mae_hi)}]", num(r["median"]), num(r.relative_pct, 0),
+                         signed(r.bias), f"{signed(r.loa_lo, 1)} to {signed(r.loa_hi, 1)}", num(r.r), num(r.rho), num(r.ccc),
+                         "---" if pd.isna(p) else r"$<$0.001" if p < 0.001 else num(p, 3 if p < 0.1 else 2)])
+    table(tab / "s_agreement.tex", "@{}lccccccccc@{}",
+          [r" & MAE [95\% CI] & Median & Relative & Bias & 95\% limits of & $r$ & $\rho$ & CCC & $p$ \\",
+           r" & & error & error (\%) & & agreement & & & & \\"], rows)
 
 
 def post(tab):
@@ -114,6 +132,7 @@ def post(tab):
 
 def rhythm(tab):
     v = pd.read_csv(RESULTS / "less_strict_by_window.csv")
+    v = v[v.err_rmssd_ms.notna()]
     n = v.drop_duplicates("window").rhythm.value_counts()
     r, sd = v.err_rmssd_ms, v.err_sdnn_ms
     v = v.assign(med=r.abs(), mean=r.abs(), bias=r, sdnn=sd.abs())
@@ -196,7 +215,7 @@ def sampling(tab):
 
 def causal(tab):
     c = pd.read_csv(RESULTS / "causal.csv", dtype={"lookahead": str})
-    c = c[c.post == "clean"].set_index(["model", "lookahead"])
+    c = c[c.post == "none"].set_index(["model", "lookahead"])
     w = pd.read_csv(RESULTS / "window_length.csv").set_index(["index", "method", "length_s"])
     rows = ["Causal operation: look-ahead 0 / 1 / 2 beats, offline"]
     for k, off, lab in (("calibrated_stream", "calibrated", "Calibrated linear, streamed"), ("cnn_stream", "cnn", "Dilated CNN, streamed"),
@@ -224,6 +243,6 @@ def esp32(tab):
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "paper") / "tables"
     out.mkdir(parents=True, exist_ok=True)
-    for f in (features, learners, post, rhythm, gate, stages, regimes, sampling, causal, esp32):
+    for f in (features, learners, agreement, post, rhythm, gate, stages, regimes, sampling, causal, esp32):
         f(out)
     print("wrote", out)

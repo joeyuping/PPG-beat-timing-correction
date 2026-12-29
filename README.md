@@ -2,15 +2,15 @@
 
 Code, trained models and results for
 
-> Y. P. Chang and S.-N. Yu, "From Pulse Rate Variability to ECG-Equivalent HRV on Wearables: A Systematic Evaluation of
-> Learned Beat-Timing Correction," manuscript in preparation, 2026.
+> Y. P. Chang and S.-N. Yu, "Toward ECG-Equivalent HRV on Wearables: A Systematic Evaluation of Learned
+> Beat-Timing Correction," manuscript in preparation, 2026.
 > Extends: Y. P. Chang and S.-N. Yu, "Toward ECG-Equivalent HRV from PPG: A Data-Driven Beat Timing Correction
 > Framework," IEEE-EMBS BSN 2026.
 
 Intervals between PPG pulses give pulse rate variability (PRV), which overestimates short-term heart rate variability
 (HRV). This library predicts, from the PPG beat times alone, how far each pulse deviates from its R peak, corrects the
-beat times and computes HRV from them. The recommended model, the *calibrated linear model*, has 202 parameters and
-processes five minutes of beats in 0.5 ms on an ESP32 microcontroller.
+beat times and computes HRV from them. Eight learners were compared; none was best everywhere. The default, the *calibrated
+linear model* (202 parameters, 0.5 ms per five minutes of beats on an ESP32), had the best mean rank, rarely with a significant lead.
 
 ```
 PPG waveform ─► validity gate ─► systolic peaks ─► beat-timing correction ─► interval cleaning ─► HRV
@@ -23,12 +23,13 @@ RMSSD error (ms) against the ECG, patients or subjects held out:
 | Data | Uncorrected | Calibrated linear | Trained on |
 |---|---|---|---|
 | Clean VitalDB windows, 412 patients (mean) | 8.2 | **1.4** | same cohort, other patients |
-| VitalDB, 730 windows in sinus rhythm (median) | 5.5 | **1.5** | same cohort, other patients |
+| VitalDB, 723 windows in sinus rhythm (median) | 5.5 | **1.5** | same cohort, other patients |
 | Finger clip, 22 adults, sitting / walking / running (median) | 5.9 / 71.4 / 36.3 | **3.6 / 9.0 / 4.6** | the other adults |
 | Wrist, 15 adults, daily life, gated (mean over subjects) | 18.1 | **8.8** | the other adults |
 
-- The training population matters more than the model: trained on anesthetized patients only, the correction doubled the
-  error of seated adults. Use the model trained on data like yours, or retrain.
+- Trained on anesthetized patients only, seven of eight learners (all but k-NN) raised the error of seated adults; the calibrated
+  model doubled it. Use the model trained on data like yours, or retrain.
+- Median-3 after correction lowered the error during anesthesia; interval cleaning is better at rest and on the wrist.
 - In irregular rhythm the correction is not reliable. Flag such windows instead of correcting them.
 - On the wrist data the validity gate accepted 19 % of the recording time.
 
@@ -79,7 +80,7 @@ ppg2ecg train --data my_recordings --model calibrated --out my_model.pt      # a
 PYTHONPATH="src:benchmarks" python benchmarks/paper_assets.py       # Windows: "src;benchmarks"
 ```
 
-rebuilds Tables II-IV and Figs. 1-3; `benchmarks/extended_tables.py` writes the extended results (all HRV indices, feature sets,
+rebuilds Tables II-V and Figs. 1-3; `benchmarks/extended_tables.py` writes the extended results (all HRV indices, feature sets,
 rhythm classes, gate, training regimes, sampling rates retrained, ESP32 per window). With the data in place, `bash run_all.sh` retrains every model and recomputes
 everything (several hours on a desktop CPU; the CNNs and forests take most of it).
 
@@ -88,10 +89,11 @@ everything (several hours on a desktop CPU; the CNNs and forests take most of it
 | `learners.py` | Table II, Fig. 2, loss and model ablations, feature sets, desktop cost (Table IV) |
 | `example.py` | Fig. 1, example patient |
 | `baselines.py` | Table II, Kubios correction and direct regression of HRV |
-| `less_strict.py` | Table III, VitalDB columns by rhythm |
-| `wearable_ptt.py`, `wearable_dalia.py` | Table III, wearable columns by training regime |
+| `agreement.py` | Tables II-III, constant and recalibrated baselines; agreement statistics, confidence intervals, paired tests (no data needed; run before `paper_assets.py`) |
+| `systematic_run.py`, `systematic.py`, `systematic_nets.py`, `systematic_report.py` | Tables III and V, Fig. 3b: all eight learners on all cohorts, from beat times (`data/beats.npz`, not included) |
+| `less_strict.py`, `wearable_ptt.py`, `wearable_dalia.py` | baselines of Table III and the two compact learners from the raw recordings |
 | `gate.py` | validity gate, noise injection, processing stages |
-| `sampling_rate.py`, `causal.py`, `window_length.py` | Fig. 3, window length |
+| `sampling_rate.py`, `causal.py`, `window_length.py` | Fig. 3a, window length |
 | `polarity.py` | PPG polarity without the ECG |
 
 ### Data

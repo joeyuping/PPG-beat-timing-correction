@@ -14,9 +14,8 @@ import pandas as pd
 from joblib import Parallel, delayed
 
 from common import (JOBS, LESS, PTT, PTT_CHANNEL, PTT_EXCLUDE, RESULTS, STRICT, detect_ecg_r, e2e_rows, fitted, load_cohort,
-                    load_segment, polarity, show, strict_fold_models, strict_table)
+                    load_segment, polarity, show, strict_fold_models, strict_table, strict_folds)
 from ppg2ecg.detection import ppg_peak_candidates
-from ppg2ecg.evaluation import case_folds
 from ppg2ecg.vitaldb_cohort import select_ppg_polarity_with_ecg
 
 
@@ -45,7 +44,7 @@ def wearable(rec, model):
 
 def main():
     table = strict_table()
-    folds = case_folds(table, 5)
+    folds = strict_folds(table)
     fold_of = dict(zip(table.case, folds))
     fm = [strict_fold_models(table, folds, k, kinds=("calibrated",))["calibrated"] for k in range(5)]
     full = fitted("strict/calibrated_all", "calibrated", table)

@@ -17,8 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 
-from common import RESULTS, strict_table
-from ppg2ecg.evaluation import case_folds
+from common import RESULTS, strict_table, strict_folds
 from ppg2ecg.hrv import hrv_metrics
 from ppg2ecg.ibi import adaptive_med3, clean_and_smooth_ibi
 
@@ -38,7 +37,7 @@ def window_descriptors(ibi: np.ndarray) -> dict:
 
 def main():
     table = strict_table()
-    folds = case_folds(table, 5)
+    folds = strict_folds(table)
     rows, feats = [], []
     for case, idx in table.groupby("case", sort=False).indices.items():
         g = table.iloc[idx]
