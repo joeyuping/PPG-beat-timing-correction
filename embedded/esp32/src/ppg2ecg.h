@@ -1,5 +1,5 @@
 /* PPG beat times -> per-beat timing deviation (ms). Portable C99, float32, no dynamic allocation.
- * Mirrors ppg2ecg.calibrated and ppg2ecg.cnn (Python); corrected beat time = PPG beat time - deviation. */
+ * The two intervals-only models of ppg2ecg.networks (Python); corrected beat time = PPG beat time - deviation. */
 #ifndef PPG2ECG_H
 #define PPG2ECG_H
 #include <stdint.h>

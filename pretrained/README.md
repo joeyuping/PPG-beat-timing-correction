@@ -1,18 +1,19 @@
 # Trained models
 
-Input: PPG beat times (or a waveform). `.onnx` needs only onnxruntime; `.pt` is the same model in PyTorch. Load with
-`ppg2ecg.model.load_model`. Follow the correction with interval cleaning (the default), not median smoothing.
+All four were trained on 2,977 surgical patients of VitalDB (finger PPG, one five-minute recording each). They are the models
+that the paper applies to the wearable datasets as "trained on surgery".
 
-| Model | Trained on | Use for |
-|---|---|---|
-| `calibrated_finger` (default) | 22 healthy adults sitting, walking, running; finger clip | awake people, finger PPG |
-| `calibrated_wrist` | 15 adults in daily life; wrist (Empatica E4), beats accepted by the validity gate | wrist PPG, with the gate |
-| `calibrated_anesthesia`, `cnn_anesthesia` | 884 surgical patients, finger oximeter, one 5-min window each | monitoring under anesthesia |
-| `calibrated_strict`, `cnn_strict` | 427 artifact-free windows from surgical patients | the models timed on the ESP32 |
+| Model | Input | Parameters | Use for |
+|---|---|---|---|
+| `cnn_shape` (default for waveforms) | PPG waveform | 21,793 | finger PPG |
+| `calibrated_shape` | PPG waveform | 718 | finger PPG where size matters |
+| `cnn_intervals` | pulse times | 20,833 | wrist PPG; pulse times without a waveform |
+| `calibrated_intervals` (default for pulse times) | pulse times | 202 | pulse times; microcontrollers |
 
-`calibrated`: linear in the four neighbouring intervals, weights set per window by a small network (202 parameters).
-`cnn`: five dilated convolutions on the interval sequence (20,833 parameters). Both were trained with the Huber loss of the
-beat deviation plus twice the absolute RMSSD error (seed 42).
+`.onnx` files need onnxruntime only; `.pt` files hold the same model for PyTorch. Load either with `ppg2ecg.load_model`.
 
-These models use all recordings of their cohort, so their held-out error is that of the cross-validated models in the
-paper (table in the main [README](../README.md)). They underestimate HRV that is much larger than in their training data.
+- `calibrated`: linear in the neighbouring intervals (and pulse shapes); a small network sets the weights per recording.
+- `cnn`: five dilated convolutions over the sequence of pulses.
+- Loss: Huber loss of the timing deviation plus twice the absolute RMSSD error (seed 42).
+
+These models saw every surgical patient, so their held-out error in surgery is that of the cross-validated models in the paper.

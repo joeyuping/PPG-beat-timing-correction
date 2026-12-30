@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Tables II-III, Figs. 1-3 and every number of the Results section from the scores in results/ (no raw data needed).
+
+    python benchmarks/paper.py [--scores results/scores.csv.gz] [--out paper]
+"""
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import spearmanr, wilcoxon
+
+ROOT = Path(__file__).resolve().parents[1]
+NAMES = {"ridge": "Ridge", "knn": "$k$-NN", "rf": "Random forest", "et": "Extra trees", "gb": "Gradient boosting",
+         "hgb": "Histogram boosting", "cal": "Calibrated linear", "cnn": "Dilated CNN"}
+SIZE = {"ridge": ("22", "40"), "knn": ("250k beats", "250k beats"), "rf": ("4.7M", "5.1M"), "et": ("15.0M", "15.5M"),
+        "gb": ("3.0k", "3.0k"), "hgb": ("10.7k", "10.7k"), "cal": ("202", "718"), "cnn": ("20.8k", "21.8k")}
+INDICES = ("hr", "sdnn", "rmssd", "lf", "hf", "lfhf")
+GREY, BLUE, ORANGE = "#7A8794", "#1F5FA8", "#D9822B"
+
+
+def holm(p):
+    p = np.asarray(p, float)
+    o, q = np.argsort(p), np.empty(len(p))
+    q[o] = np.minimum(1, np.maximum.accumulate(p[o] * (len(p) - np.arange(len(p)))))
+    return q
+
+
+def paired(a, b):
+    d = (a - b).dropna()
+    return wilcoxon(d).pvalue if len(d) > 5 and (d != 0).any() else 1.0
+
+
+class Surgery:
+    """Per-patient values and errors (percent of the ECG value), with the two baselines fitted on the training folds."""
+
+    def __init__(self, d):
+        d = d[d.set == "surgery"]
+        self.ref = d[d.model == "raw"].set_index("rec").sort_index()
+        self.v = {k: d.pivot(index="rec", columns="model", values=k) for k in INDICES + ("pos_rms",)}
+        for k in INDICES:
+            t, m = self.ref[f"{k}_ref"], self.v[k]["median3"]
+            const, recal = pd.Series(np.nan, t.index), pd.Series(np.nan, t.index)
+            for f in self.ref.fold.unique():
+                te = self.ref.fold == f
+                tr = ~te & (t > 0) & (m > 0)
+                b = np.polyfit(np.log(m[tr]), np.log(t[tr]), 1)
+                const[te], recal[te] = t[tr].median(), np.exp(np.polyval(b, np.log(m[te])))
+            self.v[k]["constant"], self.v[k]["recalibrated"] = const, recal
+        self.e = {k: self.v[k].div(self.ref[f"{k}_ref"], axis=0).sub(1).abs() * 100 for k in INDICES}
+        rng = np.random.default_rng(0)
+        self.boot = rng.integers(0, len(self.ref), (1000, len(self.ref)))
+
+    def ratio(self, m, k="rmssd"):
+        return self.v[k][m] / self.ref[f"{k}_ref"]
+
+    def within(self, m):
+        return 100 * self.ratio(m).between(1 / 1.5, 1.5)
+
+    def ci(self, x, f=np.nanmedian):
+        x = x.reindex(self.ref.index).to_numpy()
+        return np.percentile([f(x[i]) for i in self.boot], [2.5, 97.5])
+
+
+def wearable(d, s):
+    """Median error per subject (rows) and method (columns), with a constant from the other subjects in the same activity."""
+    d = d[d.set == s]
+    r = d[d.model == "raw"].set_index("rec")
+    c = r.reset_index().assign(model="constant")
+    c["rmssd"] = [r[(r["sub"] != x["sub"]) & (r.act == x.act)].rmssd_ref.median() for _, x in c.iterrows()]
+    d = pd.concat([d, c])
+    return d.assign(e=(d.rmssd / d.rmssd_ref - 1).abs() * 100).groupby(["sub", "model"]).e.median().unstack(), d
+
+
+# -------------------------------------------------------------------------------------------------------- tables
+def table_learners(S):
+    cols = {"rmssd": "{:.1f}", "within": "{:.0f}", "sdnn": "{:.1f}", "hf": "{:.0f}", "lfhf": "{:.0f}", "pos_rms": "{:.1f}"}
+
+    def value(m, c):
+        return S.within(m).mean() if c == "within" else S.v["pos_rms"][m].median() if c == "pos_rms" else S.e[c][m].median()
+
+    models = [f"{m}{s}_surgery" for m in NAMES for s in ("", "_shape")]
+    best = {c: (max if c == "within" else min)(value(m, c) for m in models) for c in cols}
+
+    def cell(m, c):
+        x = value(m, c)
+        t = cols[c].format(x)
+        return rf"\textbf{{{t}}}" if x == best[c] else t
+
+    L = [r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lrr" + "cc" * 6 + "@{}}", r"\toprule",
+         r" & \multicolumn{2}{c}{Size} & \multicolumn{2}{c}{RMSSD error (\%)} & \multicolumn{2}{c}{Within $1.5\times$ (\%)} & "
+         r"\multicolumn{2}{c}{SDNN error (\%)} & \multicolumn{2}{c}{HF error (\%)} & \multicolumn{2}{c}{LF/HF error (\%)} & "
+         r"\multicolumn{2}{c}{Beat time (ms)} \\", "".join(rf"\cmidrule(lr){{{a}-{a + 1}}}" for a in range(2, 16, 2)),
+         " & I & I+S" * 7 + r" \\", r"\midrule"]
+    for m, n in (("constant", "Constant$^{a}$"), ("raw", "Uncorrected PRV"), ("median3", "Adaptive median-3"),
+                 ("recalibrated", "Recalibrated median-3$^{b}$")):
+        v = ["---" if c == "pos_rms" and m != "raw" else cols[c].format(value(m, c)) for c in cols]
+        L.append(n + r" & \multicolumn{2}{c}{---} & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{x}}}" for x in v) + r" \\")
+    L.append(r"\midrule")
+    for m, n in NAMES.items():
+        n += r"~\cite{changTowardECGEquivalentHRV2026}" if m == "hgb" else ""
+        L.append(f"{n} & " + " & ".join(SIZE[m]) + " & " + " & ".join(cell(f"{m}{s}_surgery", c) for c in cols for s in ("", "_shape")) + r" \\")
+    return "\n".join(L + [r"\bottomrule", r"\end{tabular}"])
+
+
+def table_wearables(W):
+    sets = {"finger clip": "finger_clip", "wrist": "wrist"}
+    med = {s: u.median() for s, (u, _) in W.items()}
+    L = [r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}l" + "cc" * 4 + "@{}}", r"\toprule",
+         r" & \multicolumn{4}{c}{Finger clip (22 subjects)} & \multicolumn{4}{c}{Wrist (15 subjects)} \\",
+         r"\cmidrule(lr){2-5}\cmidrule(l){6-9}", r" & \multicolumn{2}{c}{Own} & \multicolumn{2}{c}{Surgery}" * 2 + r" \\",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}", " & I & I+S" * 4 + r" \\", r"\midrule"]
+    for m, n in (("constant", "Constant$^{a}$"), ("raw", "Uncorrected PRV"), ("median3", "Adaptive median-3")):
+        L.append(n + " & " + " & ".join(rf"\multicolumn{{4}}{{c}}{{{med[s][m]:.0f}}}" for s in sets) + r" \\")
+    L.append(r"\midrule")
+    for m, n in NAMES.items():
+        c = []
+        for s, tag in sets.items():
+            low = min(med[s][f"{q}{x}_{g}"] for q in NAMES for x in ("", "_shape") for g in (tag, "transfer"))
+            for g in (tag, "transfer"):
+                for x in ("", "_shape"):
+                    v = med[s][f"{m}{x}_{g}"]
+                    c.append(rf"\textbf{{{v:.0f}}}" if v == low else f"{v:.0f}")
+        L.append(f"{n} & " + " & ".join(c) + r" \\")
+    return "\n".join(L + [r"\bottomrule", r"\end{tabular}"])
+
+
+# ------------------------------------------------------------------------------------------------------- figures
+def figures(S, example, out):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8.5, "axes.titlesize": 8.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
+                         "legend.fontsize": 8, "legend.frameon": False, "axes.spines.top": False, "axes.spines.right": False,
+                         "pdf.fonttype": 42, "savefig.bbox": "tight"})
+    b = pd.read_csv(example)
+    fig, ax = plt.subplots(figsize=(3.35, 2.0), layout="constrained")
+    ax.plot(b.beat, b.ppg, "-o", color=ORANGE, lw=1, ms=2.2, label="PPG, uncorrected")
+    ax.plot(b.beat, b.corrected, color=BLUE, lw=1.6, label="PPG, corrected")
+    ax.plot(b.beat, b.ecg, "--", color="#111111", lw=1.1, label="ECG")
+    ax.set(xlabel="Beat", ylabel="Interval (ms)")
+    fig.legend(loc="outside upper center", ncols=3, handlelength=1.6, columnspacing=1)
+    fig.savefig(out / "example.pdf")
+
+    e, pos = S.e["rmssd"], S.v["pos_rms"].median()
+    med = e.median()
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(6.95, 2.8), layout="constrained", width_ratios=(1.1, 1))
+    order = sorted(NAMES, key=lambda m: med[f"{m}_shape_surgery"])
+    for y, m in zip(range(7, -1, -1), order):
+        for s, c, mk, dy in (("", GREY, "o", 0.13), ("_shape", BLUE, "D", -0.13)):
+            lo, hi = S.ci(e[f"{m}{s}_surgery"])
+            ax.plot([lo, hi], [y + dy] * 2, color=c, lw=1.3)
+            ax.plot(med[f"{m}{s}_surgery"], y + dy, mk, color=c, ms=4.5)
+    for m, t, ha, dx in (("median3", "Median-3", "left", 4), ("recalibrated", "Recalibrated", "right", -4)):
+        ax.axvline(med[m], color="#999999", ls=":", lw=1, zorder=0)
+        ax.annotate(t, (med[m], 7.6), (dx, 1), textcoords="offset points", ha=ha, va="bottom", fontsize=7.5, color="#6B6B6B")
+    ax.set_yticks(range(7, -1, -1), [NAMES[m] for m in order])
+    ax.set(xlabel="Typical RMSSD error (%)", ylim=(-0.5, 7.6), xlim=(14, 48))
+
+    def at(m, s):
+        return pos[f"{m}{s}_surgery"], med[f"{m}{s}_surgery"]
+
+    for m in NAMES:
+        net = m in ("cnn", "cal")
+        bx.plot(*zip(at(m, ""), at(m, "_shape")), color=BLUE if net else "#B5BCC4", lw=1.2 if net else 0.8, zorder=1)
+        bx.plot(*at(m, ""), "o", color=GREY, ms=4.5)
+        bx.plot(*at(m, "_shape"), "D", color=BLUE, ms=4.5)
+        if net:
+            bx.plot(*zip(at(m, "_lam0"), at(m, "_shape_lam0")), "--", color=BLUE, lw=0.9, zorder=1)
+            bx.plot(*at(m, "_lam0"), "o", mfc="white", mec=GREY, ms=5)
+            bx.plot(*at(m, "_shape_lam0"), "D", mfc="white", mec=BLUE, ms=5)
+    for m, s, t, dx, dy, ha in (("cnn", "", "CNN", 6, -3, "left"), ("cal", "", "Calibrated", 4, 5, "right"), ("cnn", "_shape", "CNN", 6, -6, "left"),
+                                ("cal", "_shape", "Calibrated", -6, -4, "right"), ("knn", "_shape", "$k$-NN", 6, -3, "left"),
+                                ("ridge", "", "Ridge", 6, -3, "left"), ("cnn", "_shape_lam0", "CNN", -6, 2, "right"),
+                                ("cal", "_shape_lam0", "Calibrated", -6, -3, "right"), ("et", "_shape", "Extra trees", -6, -5, "right")):
+        bx.annotate(t, at(m, s), (dx, dy), textcoords="offset points", ha=ha, fontsize=7.5, color="#333333")
+    bx.set(xlabel="Beat-time error (ms)", ylabel="Typical RMSSD error (%)", xlim=(6.4, 9.6), ylim=(14, 45))
+    key = [plt.Line2D([], [], ls="", marker=mk, color=c, mfc=f, ms=4.5, label=t) for mk, c, f, t in (
+        ("o", GREY, GREY, "Intervals"), ("D", BLUE, BLUE, "Intervals + pulse shape"), ("s", "#444444", "white", "Open: trained without the RMSSD term"))]
+    fig.legend(handles=key, loc="outside upper center", ncols=3)
+    ax.text(-0.40, 1.02, "a", transform=ax.transAxes, weight="bold", fontsize=9.5)
+    bx.text(-0.16, 1.02, "b", transform=bx.transAxes, weight="bold", fontsize=9.5)
+    fig.savefig(out / "learners.pdf")
+
+    fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.15), layout="constrained", sharey=True)
+    t, line = S.ref.rmssd_ref, np.array([1.5, 200])
+    g = pd.qcut(t, 10)
+    for ax, m, title in zip(axes, ("raw", "cnn_shape_surgery"), ("Uncorrected", "CNN + shape")):
+        ax.hexbin(t.clip(1.55, 190), S.v["rmssd"][m].clip(1.55, 190), gridsize=26, xscale="log", yscale="log", mincnt=1, cmap="Blues",
+                  vmin=-15, vmax=70, linewidths=0.1)
+        for f in (1, 1.5, 1 / 1.5):
+            ax.plot(line, line * f, color="k", lw=0.9 if f == 1 else 0.7, ls="-" if f == 1 else "--")
+        ax.plot(t.groupby(g, observed=True).median(), S.v["rmssd"][m].groupby(g, observed=True).median(), "o", color=ORANGE, mec="white", mew=0.5, ms=4)
+        ax.set(xlim=(1.5, 200), ylim=(1.5, 200), title=title, aspect="equal")
+        ax.set_xticks([2, 10, 50], ["2", "10", "50"])
+        ax.set_yticks([2, 5, 10, 20, 50, 100], ["2", "5", "10", "20", "50", "100"])
+        ax.minorticks_off()
+    axes[0].set_ylabel("PPG RMSSD (ms)")
+    fig.supxlabel("ECG RMSSD (ms)", fontsize=8.5)
+    fig.savefig(out / "range.pdf")
+    plt.close("all")
+
+
+# --------------------------------------------------------------------------------------------- numbers in the text
+def numbers(S, W, low) -> str:
+    o, e = [], S.e["rmssd"]
+
+    def med(m, k="rmssd"):
+        lo, hi = S.ci(S.e[k][m])
+        return f"{S.e[k][m].median():.1f}% ({lo:.1f}-{hi:.1f})"
+
+    o.append(f"SURGERY, {len(S.ref)} patients; medians with 95% bootstrap intervals")
+    for m in ("raw", "median3", "recalibrated", "constant", "cal_surgery", "cnn_surgery", "cal_shape_surgery", "cnn_shape_surgery"):
+        r = np.log(S.ratio(m))
+        o.append(f"  {m:20s} RMSSD error {med(m)}, within 1.5x {S.within(m).mean():.0f}%, limits of agreement x{np.exp(r.mean() - 1.96 * r.std()):.2f} to x{np.exp(r.mean() + 1.96 * r.std()):.2f}")
+    for k in ("rmssd", "sdnn"):
+        p = holm([paired(S.e[k][f"{m}_shape_surgery"], S.e[k][f"{m}_surgery"]) for m in NAMES])
+        o.append(f"  pulse shape, {k}: " + ", ".join(f"{m} {S.e[k][f'{m}_surgery'].median():.1f} -> {S.e[k][f'{m}_shape_surgery'].median():.1f} (p={q:.1g})" for m, q in zip(NAMES, p)))
+    others = [m for m in e if m != "cnn_shape_surgery" and m.endswith("_shape_surgery")]
+    o.append(f"  CNN with shape against each other learner with shape: largest adjusted p {max(holm([paired(e['cnn_shape_surgery'], e[m]) for m in others])):.1g}")
+    q = pd.qcut(S.ref.rmssd_ref, 4)
+    o.append("  CNN with shape, median bias by quarter of ECG RMSSD: " + ", ".join(f"{100 * (v - 1):+.0f}%" for v in S.ratio("cnn_shape_surgery").groupby(q, observed=True).median()))
+    st = S.ref.strict.astype(bool)
+    o.append(f"  strict subset ({st.sum()}): CNN with shape {e['cnn_shape_surgery'][st].median():.1f}%, within 1.5x {S.within('cnn_shape_surgery')[st].mean():.0f}%")
+    o.append("  trained on beat timing alone: " + ", ".join(f"{m} {e[f'{m}_lam0_surgery'].median():.1f}% at {S.v['pos_rms'][f'{m}_lam0_surgery'].median():.1f} ms" for m in ("cnn", "cnn_shape", "cal", "cal_shape")))
+    o.append(f"    CNN, with against without shape: p={paired(e['cnn_shape_lam0_surgery'], e['cnn_lam0_surgery']):.1g}")
+    m20 = [m for m in e if m.endswith("_surgery")]
+    r = spearmanr(S.v["pos_rms"][m20].median(), e[m20].median())
+    o.append(f"  beat-time against RMSSD error over {len(m20)} models: Spearman {r.statistic:.2f}, p={r.pvalue:.2f}")
+    for s, (u, d) in W.items():
+        tag, main = s.replace(" ", "_"), "cnn_shape_transfer"
+        g = np.random.default_rng(0).integers(0, len(u), (2000, len(u)))
+        lo, hi = np.percentile(np.median(u[main].to_numpy()[g], 1), [2.5, 97.5])
+        o.append(f"\n{s.upper()}, {len(u)} subjects; CNN with shape trained on surgery {u[main].median():.1f}% ({lo:.1f}-{hi:.1f})")
+        base = ["raw", "median3", "constant", "cnn_transfer"]
+        o.append("  against " + ", ".join(f"{m} {u[m].median():.1f}% (p={q:.2g})" for m, q in zip(base, holm([paired(u[main], u[m]) for m in base]))))
+        if s == "finger clip":
+            x = d[d.model == main]
+            o.append("  by activity: " + ", ".join(f"{a} {v:.1f}%" for a, v in ((x.rmssd / x.rmssd_ref - 1).abs() * 100).groupby(x.act).median().items()))
+        else:
+            x = d[d.model == "cnn_transfer"]
+            v = ((x.rmssd / x.rmssd_ref - 1).abs() * 100).groupby(pd.cut(x.used, [0, 0.35, 0.55, 1]), observed=True).median()
+            o.append("  CNN without shape by usable share of the window: " + ", ".join(f"{a} {b:.0f}%" for a, b in v.items()))
+        for g_ in (tag, "transfer"):
+            c = sum(u[f"{m}_shape_{g_}"] - u[f"{m}_{g_}"] for m in NAMES) / len(NAMES)
+            o.append(f"  shape, mean over learners, trained on {'surgery' if g_ == 'transfer' else 'the same dataset'}: {c.median():+.1f} points (p={wilcoxon(c).pvalue:.2g})")
+        c = sum(u[f"{m}{x}_{tag}"] - u[f"{m}{x}_transfer"] for m in NAMES for x in ("", "_shape")) / 16
+        o.append(f"  own minus surgery training, mean over learners: {c.median():+.1f} points (p={wilcoxon(c).pvalue:.2g})")
+    if low is not None:
+        o.append("\nSAMPLING RATE, median RMSSD error (%)")
+        low = low.assign(e=(low.rmssd / low.rmssd_ref - 1).abs() * 100)
+        o.append(low.groupby(["rate", "model"]).e.median().unstack().round(1).to_string())
+    return "\n".join(o)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--scores", type=Path, default=ROOT / "results/scores.csv.gz")
+    ap.add_argument("--low-rate", type=Path, default=ROOT / "results/scores_low_rate.csv.gz")
+    ap.add_argument("--example", type=Path, default=ROOT / "results/example_beats.csv")
+    ap.add_argument("--out", type=Path, default=ROOT / "paper")
+    a = ap.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    d = pd.read_csv(a.scores, low_memory=False)
+    S, W = Surgery(d), {s: wearable(d, s) for s in ("finger clip", "wrist")}
+    (a.out / "table_learners.tex").write_text(table_learners(S))
+    (a.out / "table_wearables.tex").write_text(table_wearables(W))
+    t = numbers(S, W, pd.read_csv(a.low_rate) if a.low_rate.exists() else None)
+    (a.out / "numbers.txt").write_text(t + "\n")
+    print(t)
+    figures(S, a.example, a.out)
+    print(f"\nwrote the tables, figures and numbers.txt to {a.out}")
+
+
+if __name__ == "__main__":
+    main()

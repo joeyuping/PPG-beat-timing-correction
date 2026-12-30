@@ -1,14 +1,7 @@
-"""Per-beat PPG-only IBI context features.
+"""Interval features of each pulse, from the pulse times alone.
 
-Every feature is computed from PPG beat times alone, so the same function is
-used for training (clean VitalDB cohort) and for inference (PPG-only).
-
-Default model features (5): the IBIs ending at beat ``i`` (prev), starting at
-it (next) and one further out on each side (prev2, next2), each centred on the
-segment's median IBI, plus the beat's relative position in the segment. An
-ablation over 11 feature sets (``benchmarks/benchmark_models.py ablation``)
-showed these 5 match or beat the original 21-feature set; centring and the
-position term are the parts that matter.
+:data:`ALL_FEATURES` (21): the intervals around the pulse, their local mean, median and differences, all also relative to the
+recording's median interval, and the position in the recording. :data:`FEATURES` (5): the subset used by the random forest.
 """
 from __future__ import annotations
 

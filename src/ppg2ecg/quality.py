@@ -22,11 +22,11 @@ ECG (band-passed 5-30 Hz around R peaks)
     kurt         kurtosis of the band-passed segment (QRS spikes: high)
     ac_peak, hr_agree, clip_frac as above
 
-A segment is valid if every feature lies inside the acceptance range (calibrated on clean VitalDB recordings, see
-benchmarks/gate.py) and so did the previous segment. A beat is
+A segment is valid if every feature lies inside the acceptance range (calibrated on 40 clean
+VitalDB recordings) and so did the previous segment. A beat is
 valid if the first segment covering it is valid, so each beat is decided at most seg_s after it: causal, with a
-fixed latency of seg_s. Entry points: ppg_beat_quality / ecg_beat_quality; ppg2ecg.pipeline.process_ppg runs the
-PPG gate before beat correction by default (gate=True).
+fixed latency of seg_s. Entry points: ppg_beat_quality / ecg_beat_quality. The paper uses it for the wearable
+recordings; ppg2ecg.correct_ppg runs it with gate=True.
 """
 from __future__ import annotations
 
@@ -39,8 +39,7 @@ from scipy.stats import kurtosis
 
 from .detection import bandpass, fill_nans
 
-# Acceptance ranges (lo, hi), calibrated on 40 clean VitalDB windows with the previous-segment confirmation; tests on
-# other patients, wearable recordings, synthetic noise and non-PPG signals: benchmarks/gate.py
+# Acceptance ranges (lo, hi), calibrated on 40 clean VitalDB windows with the previous-segment confirmation
 PPG_RULES = {"tmpl_corr": (0.728, None), "ac_peak": (0.268, None), "hr_agree": (None, 0.335),
              "spec_conc": (0.219, None), "harm_ratio": (0.020, None), "duty": (0.15, None), "clip_frac": (None, 0.070),
              "ibi_cv": (None, 0.324)}

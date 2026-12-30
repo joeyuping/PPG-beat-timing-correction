@@ -5,9 +5,7 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
-/models/
+/data/
 /paper/
-results/models/
-results/predict/
-data/*/
 /reproduced/
+ppg2ecg_out/

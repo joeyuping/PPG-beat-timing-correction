@@ -1,4 +1,4 @@
-"""ECG R-peak and PPG systolic-peak detection, and ECG->PPG beat matching."""
+"""ECG R-peak and PPG systolic-peak detection."""
 from __future__ import annotations
 
 import numpy as np
@@ -92,57 +92,3 @@ def detect_ppg_peaks(ppg: np.ndarray, fs: float, return_polarity: bool = False, 
     else:
         peaks, pol, _ = next(c for c in cands if c[1] == polarity)
     return (peaks, pol) if return_polarity else peaks
-
-
-def match_ppg_to_ecg(ecg_peaks: np.ndarray, ppg_peaks: np.ndarray, fs: float,
-                     min_delay_s: float = 0.10, max_delay_s: float = 0.55) -> np.ndarray:
-    """Pair each PPG peak with the preceding ECG R peak if the delay is plausible.
-
-    Returns an ``(n, 2)`` int array of ``(ecg_idx, ppg_idx)``; each ECG beat is
-    used at most once (earliest PPG peak wins).
-    """
-    if len(ecg_peaks) == 0 or len(ppg_peaks) == 0:
-        return np.empty((0, 2), dtype=int)
-    pairs = []
-    j = 0
-    for pp in ppg_peaks:
-        while j + 1 < len(ecg_peaks) and ecg_peaks[j + 1] < pp:
-            j += 1
-        dt = (pp - ecg_peaks[j]) / fs
-        if min_delay_s <= dt <= max_delay_s:
-            pairs.append((ecg_peaks[j], pp))
-    out, seen = [], set()
-    for ep, pp in pairs:
-        if ep not in seen:
-            out.append((ep, pp))
-            seen.add(ep)
-    return np.array(out, dtype=int).reshape(-1, 2)
-
-
-def exact_match_ppg_to_ecg(ecg_peaks: np.ndarray, ppg_peaks: np.ndarray, fs: float,
-                           min_pairs: int = 60, max_unmatched: int = 2) -> np.ndarray:
-    """Strict one-to-one matching used for the clean training cohort.
-
-    Every ECG and PPG detection inside the matched span must participate in the
-    match; at most ``max_unmatched`` unused detections per signal are allowed and
-    only outside the span (segment boundaries). Returns an empty array otherwise.
-    """
-    empty = np.empty((0, 2), dtype=int)
-    if len(ecg_peaks) == 0 or len(ppg_peaks) == 0:
-        return empty
-    pairs = match_ppg_to_ecg(ecg_peaks, ppg_peaks, fs)
-    if len(pairs) < min_pairs:
-        return empty
-    if len(np.unique(pairs[:, 0])) != len(pairs) or len(np.unique(pairs[:, 1])) != len(pairs):
-        return empty
-    used_ecg = set(map(int, pairs[:, 0]))
-    used_ppg = set(map(int, pairs[:, 1]))
-    unused_ecg = [int(x) for x in ecg_peaks if int(x) not in used_ecg]
-    unused_ppg = [int(x) for x in ppg_peaks if int(x) not in used_ppg]
-    if len(unused_ecg) > max_unmatched or len(unused_ppg) > max_unmatched:
-        return empty
-    first = int(min(pairs[0, 0], pairs[0, 1]))
-    last = int(max(pairs[-1, 0], pairs[-1, 1]))
-    if any(first <= x <= last for x in unused_ecg + unused_ppg):
-        return empty
-    return pairs
