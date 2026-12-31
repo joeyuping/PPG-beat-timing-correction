@@ -9,4 +9,4 @@ from .networks import ShapeCalibrated, ShapeCNN, load_model
 from .shape import PulseTrain, pulse_landmarks, pulse_train
 from .training import PairedRecording, prepare_recording
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"

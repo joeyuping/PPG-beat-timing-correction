@@ -21,11 +21,13 @@ Typical RMSSD error (median, percent of the ECG value) in people who were not us
 |---|---|---|---|---|
 | Surgery, 2,977 patients | 85 | 34 | 24 | **17** |
 | Finger clip at rest and exercising, 22 adults, trained on surgery only | 103 | 24 | 29 | **10** |
-| Wrist in daily life, 15 adults, trained on surgery only | 67 | 30 | 24 | 23 |
+| Wrist in daily life, 15 adults, trained on surgery only | 141 | 48 | 52 | 29 |
 
 - Pulse shape improved seven of the eight learners in surgery. The CNN needed an RMSSD term in its training loss to profit from it.
 - The finger-clip result held for three training seeds (8.8 to 9.9 %).
-- At the wrist, pulse shape did not help, and no method was clearly better than simple smoothing.
+- At the wrist, few pulses are usable and errors are larger. Shape points the same way, but in 15 people neither its benefit nor an
+  advantage over simple smoothing is significant. Version 2.0 analysed this signal upside down; 2.0.1 corrects it.
+- Set the orientation of the signal if you know it (`ppg_polarity`); the automatic choice was wrong for this wrist sensor.
 - Corrected SDNN is within 2-4 % of the ECG. HF power is only approximate, and LF/HF is not reliable with any method.
 - RMSSD is right for most people, not for everyone: 95 % of surgical patients lie between 0.5 and 2.7 times the ECG value.
 

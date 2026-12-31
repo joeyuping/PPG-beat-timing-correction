@@ -239,9 +239,9 @@ def numbers(S, W, low) -> str:
             x = d[d.model == main]
             o.append("  by activity: " + ", ".join(f"{a} {v:.1f}%" for a, v in ((x.rmssd / x.rmssd_ref - 1).abs() * 100).groupby(x.act).median().items()))
         else:
-            x = d[d.model == "cnn_transfer"]
+            x = d[d.model == main]
             v = ((x.rmssd / x.rmssd_ref - 1).abs() * 100).groupby(pd.cut(x.used, [0, 0.35, 0.55, 1]), observed=True).median()
-            o.append("  CNN without shape by usable share of the window: " + ", ".join(f"{a} {b:.0f}%" for a, b in v.items()))
+            o.append("  by usable share of the window: " + ", ".join(f"{a} {b:.0f}%" for a, b in v.items()))
         for g_ in (tag, "transfer"):
             c = sum(u[f"{m}_shape_{g_}"] - u[f"{m}_{g_}"] for m in NAMES) / len(NAMES)
             o.append(f"  shape, mean over learners, trained on {'surgery' if g_ == 'transfer' else 'the same dataset'}: {c.median():+.1f} points (p={wilcoxon(c).pvalue:.2g})")

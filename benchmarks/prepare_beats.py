@@ -16,7 +16,7 @@ from data import DALIA, JOBS, PTT, ROOT, VITALDB, Recording, save
 from ppg2ecg.detection import detect_ppg_peaks
 from ppg2ecg.pairing import VITALDB_DELAYS, delay_in_range, match_beats, match_drifting
 from ppg2ecg.quality import ppg_beat_quality
-from ppg2ecg.shape import polarity, pulse_landmarks
+from ppg2ecg.shape import pulse_landmarks
 from ppg2ecg.training import meets_criteria, pair_recording, prepare_recording
 
 
@@ -69,12 +69,12 @@ class ArraysOnly(pickle.Unpickler):
 
 
 def wrist_beats(bvp, fs=512):
-    """64-Hz wrist PPG -> pulse times, landmarks and which pulses the quality check accepts."""
+    """64-Hz wrist PPG -> pulse times, landmarks and which pulses the quality check accepts. The Empatica E4 stores its
+    signal upright: it rises quickly at each pulse and falls slowly. The skewness rule picks the wrong side here."""
     x = resample_poly(np.asarray(bvp, float), fs // 64, 1)
-    pol = polarity(x, fs)
-    P = detect_ppg_peaks(x, fs, polarity=pol)
-    L = pulse_landmarks(x, P, fs, pol == "inverted")
-    return P / fs, L, ppg_beat_quality(-x if pol == "inverted" else x, fs, P)[0].astype(bool) & np.isfinite(L["slope"])
+    P = detect_ppg_peaks(x, fs, polarity="as_recorded")
+    L = pulse_landmarks(x, P, fs)
+    return P / fs, L, ppg_beat_quality(x, fs, P)[0].astype(bool) & np.isfinite(L["slope"])
 
 
 def wrist_windows(s, t, L, valid, r_s, length=300):
