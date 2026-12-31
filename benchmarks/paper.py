@@ -37,7 +37,7 @@ class Surgery:
     def __init__(self, d):
         d = d[d.set == "surgery"]
         self.ref = d[d.model == "raw"].set_index("rec").sort_index()
-        self.v = {k: d.pivot(index="rec", columns="model", values=k) for k in INDICES + ("pos_rms",)}
+        self.v = {k: d.pivot(index="rec", columns="model", values=k) for k in INDICES + ("pos_rms", "pos_rms_used")}
         for k in INDICES:
             t, m = self.ref[f"{k}_ref"], self.v[k]["median3"]
             const, recal = pd.Series(np.nan, t.index), pd.Series(np.nan, t.index)
@@ -244,6 +244,14 @@ def numbers(S, W, low) -> str:
     o.append(f"  beat-time error, median ms: uncorrected {raw_t['raw'].median():.1f}; without -> with shape: " + ", ".join(
         f"{m} {raw_t[f'{m}_surgery'].median():.1f} -> {raw_t[f'{m}_shape_surgery'].median():.1f}" for m in NAMES)
         + f"; largest adjusted p {max(holm([paired(raw_t[f'{m}_shape_surgery'], raw_t[f'{m}_surgery']) for m in NAMES])):.2g}")
+    used_t = S.v["pos_rms_used"]
+    o.append(f"  the same over the beats used for HRV: uncorrected {used_t['raw'].median():.1f}; " + ", ".join(
+        f"{m} {used_t[f'{m}_surgery'].median():.1f} -> {used_t[f'{m}_shape_surgery'].median():.1f}" for m in NAMES)
+        + f"; largest adjusted p {max(holm([paired(used_t[f'{m}_shape_surgery'], used_t[f'{m}_surgery']) for m in NAMES])):.2g}")
+    irr = S.ref.irregular >= 0.05
+    for n, k in ((f"irregular rhythm ({irr.sum()})", irr), (f"other patients ({(~irr).sum()})", ~irr)):
+        o.append(f"  {n}: uncorrected {e['raw'][k].median():.1f}%, median-3 {e['median3'][k].median():.1f}%; " + ", ".join(
+            f"{m} {e[f'{m}_surgery'][k].median():.1f} -> {e[f'{m}_shape_surgery'][k].median():.1f} (p={paired(e[f'{m}_shape_surgery'][k], e[f'{m}_surgery'][k]):.1g})" for m in NAMES))
     for s, (u, d) in W.items():
         b = d.groupby(["sub", "model"]).pos_rms.median().unstack()
         o.append(f"\n{s.upper()}, beat-time error, trained on surgery, median ms: uncorrected {b['raw'].median():.1f}; " + ", ".join(

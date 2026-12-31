@@ -31,11 +31,25 @@ def rms(e):
     return np.sqrt(np.nanmean(np.clip(e, -150, 150) ** 2))
 
 
+def beat_time_errors(p, y, d) -> dict:
+    """RMS beat-time error (ms) without the slow delay: over all paired beats, and over those with both intervals used for HRV."""
+    e = y - d
+    e = e - running_median(e)
+    k = np.r_[True, p.ok] & np.r_[p.ok, True] & np.isfinite(e)
+    return dict(pos_rms=rms(e), pos_rms_used=rms(e[k]) if k.sum() > 30 else np.nan)
+
+
+def irregularity(ecg_ibi_ms) -> float:
+    """Share of the ECG intervals that differ by more than 15% from the median of the 11 around them."""
+    x = pd.Series(np.asarray(ecg_ibi_ms, float))
+    return ((x / x.rolling(11, center=True, min_periods=3).median() - 1).abs().dropna() > 0.15).mean()
+
+
 def score(q, predictions: dict) -> list[dict]:
     p, y = q.train, q.deviation_ms
     t = p.continuous_s * 1000
     ecg = edit_intervals(q.ecg_ibi_ms)
-    base = dict(rec=q.name, set=q.set, sub=q.subject, act=q.activity, fold=q.fold, strict=q.strict, used=p.ok.mean(),
+    base = dict(rec=q.name, set=q.set, sub=q.subject, act=q.activity, fold=q.fold, strict=q.strict, used=p.ok.mean(), irregular=irregularity(q.ecg_ibi_ms),
                 **{f"{k}_ref": v for k, v in hrv(ecg).items()})
     pair = np.isfinite(y[1:]) & np.isfinite(y[:-1]) & (np.diff(q.r_index) == 1) & p.ok
     rows = []
@@ -44,7 +58,7 @@ def score(q, predictions: dict) -> list[dict]:
         e = None if d is None else y - d
         rows.append({**base, "model": m, **hrv(edit_intervals(np.where(p.ok, ibi, np.nan))),
                      "int_rms": rms((ibi - (np.diff(p.times_s) * 1000 - np.diff(y)))[pair]) if pair.sum() > 30 else np.nan,
-                     "pos_rms": np.nan if d is None else rms(e - running_median(e))})
+                     **({} if d is None else beat_time_errors(p, y, d))})
     return rows
 
 
