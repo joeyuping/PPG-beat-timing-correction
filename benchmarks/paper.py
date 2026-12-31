@@ -126,6 +126,33 @@ def table_wearables(W):
 
 
 # ------------------------------------------------------------------------------------------------------- figures
+def fig_range(plt, S, out, panels, name):
+    """RMSSD from the PPG against the ECG over the whole range, one point per patient; medians and middle halves of equal steps."""
+    t = S.ref.rmssd_ref
+    edges = np.exp(np.linspace(np.log(1.9), np.log(170), 10))
+    fig, axes = plt.subplots(1, len(panels), figsize=(7.1, 2.85), layout="constrained", sharex=True, sharey=True)
+    lim = np.array([1.2, 260])
+    for ax, (m, title, c) in zip(axes, panels):
+        y = S.v["rmssd"][m]
+        band = ax.fill_between(lim, lim / 1.5, lim * 1.5, color="#ECECEC", lw=0, zorder=0)
+        eq, = ax.plot(lim, lim, color="#444444", lw=0.9, ls="--", zorder=1)
+        ax.scatter(t, y.clip(lim[0] * 1.03, lim[1] / 1.03), s=3.5, color=c, alpha=0.28, lw=0, rasterized=True, zorder=2)
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            k = (t >= lo) & (t < hi)
+            q = np.nanpercentile(y[k], [25, 50, 75])
+            med = ax.errorbar(np.sqrt(lo * hi), q[1], [[q[1] - q[0]], [q[2] - q[1]]], fmt="o", color="black", mfc="white", mew=1.1, ms=4.2, lw=1.1, capsize=2, zorder=3)
+        r = np.corrcoef(np.log(t), np.log(y))[0, 1]
+        ax.text(0.97, 0.04, f"{S.within(m).mean():.0f}% within 1.5×\nr = {r:.2f}", transform=ax.transAxes, ha="right", va="bottom", fontsize=7.5)
+        ax.set(xscale="log", yscale="log", xlim=lim, ylim=lim, title=title, aspect="equal")
+        for f in (ax.set_xticks, ax.set_yticks):
+            f([2, 5, 10, 20, 50, 100, 200], ["2", "5", "10", "20", "50", "100", "200"])
+        ax.minorticks_off()
+    axes[0].set_ylabel("RMSSD from PPG (ms)")
+    axes[len(axes) // 2].set_xlabel("RMSSD from ECG (ms)")
+    fig.legend([eq, band, med], ["Equal to ECG", "Within 1.5×", "Median and middle half of patients"], loc="outside lower center", ncols=3)
+    fig.savefig(out / name, dpi=400)
+
+
 def figures(S, example, out):
     import matplotlib
     matplotlib.use("Agg")
@@ -183,22 +210,7 @@ def figures(S, example, out):
     bx.text(-0.16, 1.02, "b", transform=bx.transAxes, weight="bold", fontsize=9.5)
     fig.savefig(out / "learners.pdf")
 
-    fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.15), layout="constrained", sharey=True)
-    t, line = S.ref.rmssd_ref, np.array([1.5, 200])
-    g = pd.qcut(t, 10)
-    for ax, m, title in zip(axes, ("raw", "cnn_shape_surgery"), ("Uncorrected", "CNN + shape")):
-        ax.hexbin(t.clip(1.55, 190), S.v["rmssd"][m].clip(1.55, 190), gridsize=26, xscale="log", yscale="log", mincnt=1, cmap="Blues",
-                  vmin=-15, vmax=70, linewidths=0.1)
-        for f in (1, 1.5, 1 / 1.5):
-            ax.plot(line, line * f, color="k", lw=0.9 if f == 1 else 0.7, ls="-" if f == 1 else "--")
-        ax.plot(t.groupby(g, observed=True).median(), S.v["rmssd"][m].groupby(g, observed=True).median(), "o", color=ORANGE, mec="white", mew=0.5, ms=4)
-        ax.set(xlim=(1.5, 200), ylim=(1.5, 200), title=title, aspect="equal")
-        ax.set_xticks([2, 10, 50], ["2", "10", "50"])
-        ax.set_yticks([2, 5, 10, 20, 50, 100], ["2", "5", "10", "20", "50", "100"])
-        ax.minorticks_off()
-    axes[0].set_ylabel("PPG RMSSD (ms)")
-    fig.supxlabel("ECG RMSSD (ms)", fontsize=8.5)
-    fig.savefig(out / "range.pdf")
+    fig_range(plt, S, out, (("raw", "Uncorrected PPG", ORANGE), ("cnn_surgery", "CNN, intervals only", GREY), ("cnn_shape_surgery", "CNN + pulse shape", BLUE)), "range.pdf")
     plt.close("all")
 
 
@@ -228,7 +240,15 @@ def numbers(S, W, low) -> str:
     m20 = [m for m in e if m.endswith("_surgery")]
     r = spearmanr(S.v["pos_rms"][m20].median(), e[m20].median())
     o.append(f"  beat-time against RMSSD error over {len(m20)} models: Spearman {r.statistic:.2f}, p={r.pvalue:.2f}")
+    raw_t = S.v["pos_rms"]
+    o.append(f"  beat-time error, median ms: uncorrected {raw_t['raw'].median():.1f}; without -> with shape: " + ", ".join(
+        f"{m} {raw_t[f'{m}_surgery'].median():.1f} -> {raw_t[f'{m}_shape_surgery'].median():.1f}" for m in NAMES)
+        + f"; largest adjusted p {max(holm([paired(raw_t[f'{m}_shape_surgery'], raw_t[f'{m}_surgery']) for m in NAMES])):.2g}")
     for s, (u, d) in W.items():
+        b = d.groupby(["sub", "model"]).pos_rms.median().unstack()
+        o.append(f"\n{s.upper()}, beat-time error, trained on surgery, median ms: uncorrected {b['raw'].median():.1f}; " + ", ".join(
+            f"{m} {b[f'{m}_transfer'].median():.1f} -> {b[f'{m}_shape_transfer'].median():.1f}" for m in NAMES)
+            + f"; largest adjusted p {max(holm([paired(b[f'{m}_shape_transfer'], b[f'{m}_transfer']) for m in NAMES])):.2g}")
         tag, main = s.replace(" ", "_"), "cnn_shape_transfer"
         g = np.random.default_rng(0).integers(0, len(u), (2000, len(u)))
         lo, hi = np.percentile(np.median(u[main].to_numpy()[g], 1), [2.5, 97.5])
