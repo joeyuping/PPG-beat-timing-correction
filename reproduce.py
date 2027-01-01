@@ -72,7 +72,7 @@ def variants_and_points(beats):
             run(B / "prepare_beats.py", b, PPG2ECG_TIMING_POINT=p)
         pred.mkdir(exist_ok=True)
         if p == "slope":
-            run(B / "train.py", b, pred, "--learners", "cal,cnn", "--protocols", "cv,transfer")
+            run(B / "train.py", b, pred)
         run(B / "score.py", b, pred, sc)
         parts.append(pd.read_csv(sc, low_memory=False).assign(point=p))
     points = OUT / "scores_points.csv.gz"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tables II-V, Figs. 1-3 and every number of the Results section from the scores in results/ (no raw data needed).
+"""Tables II-VI, Figs. 1-2 (and the example of the visual summary) and every number of the Results section from the scores in results/ (no raw data needed).
 
     python benchmarks/paper.py [--scores results/scores.csv.gz] [--out paper]
 """
@@ -159,25 +159,39 @@ def table_learners(S):
     return "\n".join(L + [r"\bottomrule", r"\end{tabular}"])
 
 
-def table_wearables(W):
-    sets = {"finger clip": "finger_clip", "wrist": "wrist"}
-    med = {s: u.median() for s, (u, _) in W.items()}
-    L = [r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}l" + "cc" * 4 + "@{}}", r"\toprule",
-         r" & \multicolumn{4}{c}{Finger clip (22 subjects)} & \multicolumn{4}{c}{Wrist (15 subjects)} \\",
-         r"\cmidrule(lr){2-5}\cmidrule(l){6-9}", r" & \multicolumn{2}{c}{Own} & \multicolumn{2}{c}{Surgery}" * 2 + r" \\",
-         r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}", " & I & I+S" * 4 + r" \\", r"\midrule"]
+def table_upstroke(U, cW):
+    """All eight learners with pulses timed at the steepest upstroke. ``U``: dataset -> typical errors there; ``cW``: constants for the wearables."""
+    med = {s: u.median() for s, u in U.items()}
+    cols = [("surgery", "{}{}", 1)] + [(s, t, 0) for s, own in (("finger clip", "finger_clip"), ("wrist", "wrist")) for t in ("{}{}_" + own, "{}{}")]
+    low = {s: min(med[s][t.format(m, x)] for q, t, _ in cols if q == s for m in NAMES for x in ("", "_shape")) for s in U}
+    L = [r"\setlength{\tabcolsep}{3.5pt}", r"\begin{tabular}{@{}l" + "cc" * 5 + "@{}}", r"\toprule",
+         r" & \multicolumn{2}{c}{Surgery} & \multicolumn{4}{c}{Finger clip (22)} & \multicolumn{4}{c@{}}{Wrist (15)} \\",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(l){8-11}", r"Trained on & \multicolumn{2}{c}{Surgery}" + r" & \multicolumn{2}{c}{Own} & \multicolumn{2}{c}{Surgery}" * 2 + r" \\",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}", " & I & I+S" * 5 + r" \\", r"\midrule"]
     for m, n in (("constant", "Constant$^{a}$"), ("raw", "Uncorrected PRV"), ("median3", "Adaptive median-3")):
-        L.append(n + " & " + " & ".join(rf"\multicolumn{{4}}{{c}}{{{med[s][m]:.0f}}}" for s in sets) + r" \\")
+        v = [cW[s] if m == "constant" else med[s][m] for s in U]
+        L.append(n + " & " + " & ".join(rf"\multicolumn{{{w}}}{{c}}{{{x:.0f}}}" for w, x in zip((2, 4, 4), v)) + r" \\")
     L.append(r"\midrule")
     for m, n in NAMES.items():
-        c = []
-        for s, tag in sets.items():
-            low = min(med[s][f"{q}{x}_{g}"] for q in NAMES for x in ("", "_shape") for g in (tag, "transfer"))
-            for g in (tag, "transfer"):
-                for x in ("", "_shape"):
-                    v = med[s][f"{m}{x}_{g}"]
-                    c.append(rf"\textbf{{{v:.0f}}}" if v == low else f"{v:.0f}")
-        L.append(f"{n} & " + " & ".join(c) + r" \\")
+        v = [(med[s][t.format(m, x)], low[s]) for s, t, _ in cols for x in ("", "_shape")]
+        L.append(f"{n} & " + " & ".join(rf"\textbf{{{a:.0f}}}" if a == b else f"{a:.0f}" for a, b in v) + r" \\")
+    return "\n".join(L + [r"\bottomrule", r"\end{tabular}"])
+
+
+A_ROWS = (("raw", "Uncorrected PRV"), ("median3", "Adaptive median-3"), ("cal", "Calibrated, I"), ("cal_shape", "Calibrated, I+S"), ("cnn", "CNN, I"), ("cnn_shape", "CNN, I+S"))
+
+
+def table_activity(A, U):
+    """Errors on the finger clip by activity, and how many subjects a correction made worse or left far off."""
+    a = A.median().unstack("act")
+    L = [r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lccccccc@{}}", r"\toprule",
+         r" & \multicolumn{3}{c}{Finger clip, error (\%)} & \multicolumn{2}{c}{Made worse} & \multicolumn{2}{c@{}}{Worst subject (\%)} \\",
+         r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}", r" & sit & walk & run & finger & wrist & finger & wrist \\", r"\midrule"]
+    for m, n in A_ROWS:
+        c = [rf"\textbf{{{a[k][m]:.1f}}}" if a[k][m] == a[k][[q for q, _ in A_ROWS]].min() else f"{a[k][m]:.1f}" for k in ("sit", "walk", "run")]
+        F, W = U["finger clip"], U["wrist"]
+        c += ["---", "---"] if m == "raw" else [f"{(u[m] > u['raw']).sum()}/{len(u)}" for u in (F, W)]
+        L.append(f"{n} & " + " & ".join(c + [f"{u[m].max():.0f}" for u in (F, W)]) + r" \\" + (r" \midrule" if m == "median3" else ""))
     return "\n".join(L + [r"\bottomrule", r"\end{tabular}"])
 
 
@@ -385,6 +399,41 @@ def more_numbers(S, d, P, variants) -> str:
     return "\n".join(o)
 
 
+def upstroke_numbers(U, V, A, R, pts) -> str:
+    """Tests behind the upstroke tables. ``U``, ``V``: errors as scored and over the same beats; ``R``: recalibrated errors in surgery."""
+    both = [m + x for m in NAMES for x in ("", "_shape")]
+    o = ["\nALL EIGHT LEARNERS AT THE STEEPEST UPSTROKE"]
+    for s, u in U.items():
+        for n, x in (("as scored", u), ("same beats", V[s])):
+            q = holm([paired(x[m], x["median3"]) for m in both])
+            o.append(f"  {s}, {n}: median-3 {x['median3'].median():.1f}; " + ", ".join(f"{m} {x[m].median():.1f} (p={p:.2g})" for m, p in zip(both, q)) + "  [against median-3, adjusted over 16]")
+        q = holm([paired(u[f"{m}_shape"], u[m]) for m in NAMES])
+        o.append(f"  {s}, shape against intervals alone, adjusted p: " + ", ".join(f"{m} {p:.2g}" for m, p in zip(NAMES, q)))
+        best = min(both, key=lambda m: u[m].median())
+        rest = [m for m in both if m != best]
+        o.append(f"  {s}, best {best}, against the others, adjusted p: " + ", ".join(f"{m} {p:.2g}" for m, p in zip(rest, holm([paired(u[best], u[m]) for m in rest]))))
+    for s, own in (("finger clip", "finger_clip"), ("wrist", "wrist")):
+        u = U[s]
+        c = sum(u[f"{m}_{own}"] - u[m] for m in both) / 16
+        g = np.random.default_rng(0).integers(0, len(u), (2000, len(u)))
+        q = holm([paired(u[f"{m}_{own}"], u["median3"]) for m in both])
+        o.append(f"  {s}, trained on the same dataset: " + ", ".join("{} {:.1f} ({:.1f}-{:.1f}; p={:.2g})".format(m, u[f"{m}_{own}"].median(), *np.percentile(np.median(u[f"{m}_{own}"].to_numpy()[g], 1), [2.5, 97.5]), p)
+                                                                         for m, p in zip(both, q)) + "  [against median-3, adjusted over 16]")
+        o.append(f"  {s}, own minus surgery training, mean over learners: {c.median():+.1f} points (p={wilcoxon(c).pvalue:.2g}); shape, own training, lower in "
+                 f"{sum(u[f'{m}_shape_{own}'].median() < u[f'{m}_{own}'].median() for m in NAMES)} of 8 learners")
+    o.append("  recalibrated, surgery: " + ", ".join(f"{m} {x.median():.1f}" for m, x in R.items()))
+    q = holm([paired(R["cnn_shape"], R[m]) for m in both if m != "cnn_shape"])
+    o.append(f"    CNN with shape against every other, largest adjusted p {max(q):.2g}; shape against intervals, adjusted p: "
+             + ", ".join(f"{m} {p:.2g}" for m, p in zip(NAMES, holm([paired(R[f'{m}_shape'], R[m]) for m in NAMES]))))
+    o.append("FINGER CLIP BY ACTIVITY, steepest upstroke, median error (%) and unadjusted p against median-3")
+    for k in ("sit", "walk", "run"):
+        o.append(f"  {k} ({A[k, 'raw'].notna().sum()}): " + ", ".join(f"{m} {A[k, m].median():.1f} (p={paired(A[k, m], A[k, 'median3']):.2g})" for m in ("raw", "median3", *both, *(f"{m}_finger_clip" for m in both))))
+    x = pts[(pts.point == "slope") & (pts.set == "wrist")]
+    o.append(f"WRIST at the upstroke: {x.rec.nunique()} windows, usable {100 * x[x.model == 'raw'].used.median():.0f}%; mean absolute RMSSD error, ms: "
+             + ", ".join(f"{m} {(x[x.model.isin([m, m + '_transfer'])].pipe(lambda z: (z.rmssd - z.rmssd_ref).abs())).mean():.1f}" for m in ("raw", "median3", *both)))
+    return "\n".join(o)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scores", type=Path, default=ROOT / "results/scores.csv.gz")
@@ -398,7 +447,6 @@ def main():
     d = pd.read_csv(a.scores, low_memory=False)
     S, W = Surgery(d), {s: wearable(d, s) for s in ("finger clip", "wrist")}
     (a.out / "table_learners.tex").write_text(table_learners(S))
-    (a.out / "table_wearables.tex").write_text(table_wearables(W))
     t = numbers(S, W, pd.read_csv(a.low_rate) if a.low_rate.exists() else None)
     (a.out / "table_harm.tex").write_text(table_harm(S.e["rmssd"]["raw"], S.e["rmssd"]["cnn_shape_surgery"]))
     if a.points.exists():
@@ -407,7 +455,15 @@ def main():
         x = pd.concat([x, pd.read_csv(a.points, low_memory=False)])
         P = {s: (typical(x[x.set == s]), typical(x[x.set == s], same=True)) for s in ("surgery", "finger clip", "wrist")}
         (a.out / "table_points.tex").write_text(table_points(P))
-        t += "\n" + more_numbers(S, d, P, pd.read_csv(a.variants, low_memory=False) if a.variants.exists() else None)
+        pts = pd.read_csv(a.points, low_memory=False)
+        U, V = ({s: v[i]["slope"] for s, v in P.items()} for i in (0, 1))
+        y = pts[(pts.point == "slope") & (pts.set == "finger clip")]
+        A = y.assign(e=(y.rmssd / y.rmssd_ref - 1).abs() * 100, model=y.model.str.replace("_transfer", "")).pivot_table(index="sub", columns=["act", "model"], values="e")
+        (a.out / "table_upstroke.tex").write_text(table_upstroke(U, {s: W[s][0]["constant"].median() if s in W else S.e["rmssd"]["constant"].median() for s in U}))
+        (a.out / "table_activity.tex").write_text(table_activity(A, U))
+        sl = pts[(pts.point == "slope") & (pts.set == "surgery")]
+        R = {m + x: recalibrated(sl, f"{m}{x}_surgery") for m in NAMES for x in ("", "_shape")}
+        t += "\n" + more_numbers(S, d, P, pd.read_csv(a.variants, low_memory=False) if a.variants.exists() else None) + "\n" + upstroke_numbers(U, V, A, R, pts)
     (a.out / "numbers.txt").write_text(t + "\n")
     print(t)
     figures(S, a.example, a.out)

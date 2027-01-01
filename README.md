@@ -29,8 +29,13 @@ Typical RMSSD error (median, percent of the ECG value) in people who were not us
 | Wrist | 82 | 28 | **20** | 26 |
 
 - **On wearables, time the pulses at the steepest upstroke.** Without any correction this cuts the error from 103 to 19 % on the
-  finger clip and from 141 to 82 % at the wrist. Correction lowers it further; pulse shape then gives no significant gain. In surgery the peak
+  finger clip and from 141 to 82 % at the wrist. Correction lowers it further; pulse shape then
+  gives no consistent gain. In surgery the peak
   and the upstroke are alike, and the foot of the pulse is worse.
+- **On the finger clip the gain of learned correction over a 3-beat median filter comes from rest** (sitting: 5 against 16 %). During walking
+  and running the median filter is as good (7 and 11 % against 11 and 13 %). At the wrist no method is reliable for every person.
+- Of the models trained on surgery, only the CNN and the calibrated linear model transfer well to the finger clip (8-12 %; ridge and boosting: 20-27 %).
+  Trained on the finger clip itself, all eight learners reach 5-13 %.
 - Pulse shape improved seven of the eight learners in surgery. The CNN needed an RMSSD term in its training loss to profit from it.
 - At the wrist, few pulses are usable and errors are larger. Version 2.0 analysed this signal upside down; 2.0.1 corrects it.
 - Set the orientation of the signal if you know it (`ppg_polarity`); the automatic choice was wrong for this wrist sensor.
@@ -97,7 +102,7 @@ If you train or evaluate on simultaneous ECG and PPG, check the pairing first. O
 Without any data, from the published scores of every recording and method (`results/`), in seconds:
 
 ```bash
-python reproduce.py --tables     # Tables II-V, Figs. 1-3 and every number of the Results section -> paper/
+python reproduce.py --tables     # Tables II-VI, Figs. 1-2 and every number of the Results section -> paper/
 ```
 
 From the raw recordings (see below for the data):
@@ -118,7 +123,7 @@ python reproduce.py              # everything; many hours on a desktop CPU, resu
 
 The networks repeat to the last digit with the same PyTorch version and one thread (`OMP_NUM_THREADS=1`); otherwise rounding grows during
 training and a dataset's error can move by one or two points. Tree ensembles differ slightly between scikit-learn versions.
-`results/scores_seeds.csv.gz` holds the CNN with two other seeds, `scores_points.csv.gz` the four timing points, and
+`results/scores_seeds.csv.gz` holds the CNN with two other seeds, `scores_points.csv.gz` the four timing points with all eight learners at the upstroke, and
 `scores_variants.csv.gz` the CNN and the calibrated linear model with only the timing or only the form measures, and with other weights of the RMSSD term.
 
 ### Data
