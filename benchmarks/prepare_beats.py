@@ -2,8 +2,11 @@
 """Raw recordings -> prepared beats of the three datasets, one .npz file.
 
     python benchmarks/prepare_beats.py data/beats.npz [surgery] [finger] [wrist]      (default: all three)
+
+PPG2ECG_TIMING_POINT=slope (or half, foot) times every pulse at that point of its upstroke instead of its peak.
 """
 import importlib
+import os
 import pickle
 import sys
 
@@ -20,10 +23,13 @@ from ppg2ecg.shape import pulse_landmarks
 from ppg2ecg.training import meets_criteria, pair_recording, prepare_recording
 
 
+POINT = os.environ.get("PPG2ECG_TIMING_POINT", "peak")
+
+
 # ------------------------------------------------------------------------------------------------------- surgery
 def surgery_window(w):
     with np.load(VITALDB / f"{w.window}.npz") as z:
-        rec, info = prepare_recording(z["ecg"], z["ppg"], float(z["fs"]), VITALDB_DELAYS)
+        rec, info = prepare_recording(z["ecg"], z["ppg"], float(z["fs"]), VITALDB_DELAYS, timing_point=POINT)
     if rec is None or not meets_criteria(info):                  # does not happen with the listed windows
         print(f"{w.window}: rejected ({info['why'] or 'criteria'})")
         return None
@@ -49,7 +55,7 @@ def finger():
         L = pulse_landmarks(ppg, P, fs, inverted=True)
         valid = ppg_beat_quality(-ppg, fs, P)[0].astype(bool) & np.isfinite(L["slope"])
         i, j = match_beats(r_s, P / fs, delay_in_range(r_s, P / fs), tol_s=0.15)
-        rec = pair_recording(P / fs, L, r_s, i, j, np.ones(len(r_s), bool), valid)
+        rec = pair_recording(P / fs, L, r_s, i, j, np.ones(len(r_s), bool), valid, timing_point=POINT)
         s, act = name.split("_")
         return None if rec is None else Recording(**vars(rec), name=f"ptt|{name}|0", set="finger clip", subject=s, activity=act,
                                                   fold=(int(s[1:]) - 1) // 2)
@@ -77,7 +83,7 @@ def wrist_beats(bvp, fs=512):
     return P / fs, L, ppg_beat_quality(x, fs, P)[0].astype(bool) & np.isfinite(L["slope"])
 
 
-def wrist_windows(s, t, L, valid, r_s, length=300):
+def wrist_windows(s, t, L, valid, r_s, length=300, timing_point=POINT):
     """Pair one subject's pulses with the R peaks (separate clocks) and cut the recording into windows."""
     v = np.flatnonzero(valid)
     i, j = match_drifting(r_s, t[v])
@@ -87,7 +93,8 @@ def wrist_windows(s, t, L, valid, r_s, length=300):
         if a.sum() < 100 or b.sum() < 100:
             continue
         a0, b0, m = np.flatnonzero(a)[0], np.flatnonzero(b)[0], a[j] & b[i]
-        rec = pair_recording(t[a], {k: q[a] for k, q in L.items()}, r_s[b], i[m] - b0, j[m] - a0, np.ones(b.sum(), bool), valid[a])
+        rec = pair_recording(t[a], {k: q[a] for k, q in L.items()}, r_s[b], i[m] - b0, j[m] - a0, np.ones(b.sum(), bool), valid[a],
+                             timing_point=timing_point)
         if rec is not None:
             out.append(Recording(**vars(rec), name=f"dalia|{s}|{int(t0)}", set="wrist", subject=s, activity="wrist",
                                  fold=(int(s[1:]) - 1) // 3))

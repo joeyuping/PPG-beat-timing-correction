@@ -19,16 +19,22 @@ Typical RMSSD error (median, percent of the ECG value) in people who were not us
 
 | | Uncorrected | 3-beat median filter | CNN, intervals | CNN, intervals + pulse shape |
 |---|---|---|---|---|
+| *Pulses timed at their peak* | | | | |
 | Surgery, 2,977 patients | 85 | 34 | 24 | **17** |
 | Finger clip at rest and exercising, 22 adults, trained on surgery only | 103 | 24 | 29 | **10** |
 | Wrist in daily life, 15 adults, trained on surgery only | 141 | 48 | 52 | 29 |
+| *Pulses timed at their steepest upstroke* | | | | |
+| Surgery | 90 | 36 | 23 | **16** |
+| Finger clip | 19 | 14 | **8** | 12 |
+| Wrist | 82 | 28 | **20** | 26 |
 
+- **On wearables, time the pulses at the steepest upstroke.** It removes most of the error before any correction (finger clip: 103 to
+  19 %). Correction still helps, but there pulse shape no longer adds anything. In surgery the timing point hardly matters without correction.
 - Pulse shape improved seven of the eight learners in surgery. The CNN needed an RMSSD term in its training loss to profit from it.
-- The finger-clip result held for three training seeds (8.8 to 9.9 %).
-- At the wrist, few pulses are usable and errors are larger. Shape points the same way, but in 15 people neither its benefit nor an
-  advantage over simple smoothing is significant. Version 2.0 analysed this signal upside down; 2.0.1 corrects it.
+- At the wrist, few pulses are usable and errors are larger. Version 2.0 analysed this signal upside down; 2.0.1 corrects it.
 - Set the orientation of the signal if you know it (`ppg_polarity`); the automatic choice was wrong for this wrist sensor.
 - Corrected SDNN is within 2-4 % of the ECG. HF power is only approximate, and LF/HF is not reliable with any method.
+- Correction made RMSSD worse in 14 % of surgical patients, mostly where the uncorrected PPG was already right.
 - RMSSD is right for most people, not for everyone: 95 % of surgical patients lie between 0.5 and 2.7 times the ECG value.
 
 ## Install
@@ -45,7 +51,7 @@ pip install -e ".[paper]"     # + everything needed to reproduce the paper
 ```python
 from ppg2ecg import correct_ppg, correct_beats, load_model
 
-model = load_model("pretrained/cnn_shape.onnx")
+model = load_model("pretrained/upstroke_cnn_intervals.onnx")    # wearables; surgery monitors: upstroke_cnn_shape.onnx
 res = correct_ppg(model, ppg, fs=100)    # PPG waveform; gate=True also rejects noisy segments (wrist, motion)
 res.hrv()                                # RMSSD, SDNN, HF power, ... of the corrected intervals
 res.prv()                                # the same without correction
@@ -57,11 +63,13 @@ res = correct_beats(load_model("pretrained/calibrated_intervals.onnx"), pulse_ti
 
 ```bash
 ppg2ecg predict recording.npz            # arrays 'ppg' and 'fs'; or a .csv with a column 'ppg' and --fs
+ppg2ecg predict wrist.npz --model pretrained/upstroke_cnn_intervals.onnx --gate     # wearables
 ppg2ecg predict beats.csv                # pulse times: column 'ppg_time_s'
 ```
 
 The correction uses beats before and after each pulse: it is meant for recorded windows of about five minutes, not for
-real-time output. The four models are described in [`pretrained/README.md`](pretrained/README.md).
+real-time output. Each model knows its timing point, and
+`correct_ppg` applies it. The models are described in [`pretrained/README.md`](pretrained/README.md).
 
 **Train on your own data.** One `.npz` per five-minute recording with `ecg`, `ppg` (same clock) and `fs`:
 
@@ -88,7 +96,7 @@ If you train or evaluate on simultaneous ECG and PPG, check the pairing first. O
 Without any data, from the published scores of every recording and method (`results/`), in seconds:
 
 ```bash
-python reproduce.py --tables     # Tables II-III, Figs. 1-3 and every number of the Results section -> paper/
+python reproduce.py --tables     # Tables II-V, Figs. 1-3 and every number of the Results section -> paper/
 ```
 
 From the raw recordings (see below for the data):
@@ -101,7 +109,7 @@ python reproduce.py              # everything; many hours on a desktop CPU, resu
 
 | Script in `benchmarks/` | What it does |
 |---|---|
-| `prepare_beats.py` | raw ECG and PPG -> reference beats, pairing, pulse shape, folds |
+| `prepare_beats.py` | raw ECG and PPG -> reference beats, pairing, pulse shape, folds; `PPG2ECG_TIMING_POINT=slope` for the steepest upstroke |
 | `train.py`, `learners.py` | the eight learners with and without pulse shape: cross-validation in surgery, own-dataset training, transfer |
 | `low_rate.py` | surgical PPG at 125, 64 and 32 Hz |
 | `score.py` | HRV of ECG and PPG, all by NeuroKit2 0.2.13 |
@@ -109,7 +117,8 @@ python reproduce.py              # everything; many hours on a desktop CPU, resu
 
 The networks repeat to the last digit with the same PyTorch version and one thread (`OMP_NUM_THREADS=1`); otherwise rounding grows during
 training and a dataset's error can move by one or two points. Tree ensembles differ slightly between scikit-learn versions.
-`results/scores_seeds.csv.gz` holds the CNN with two other seeds.
+`results/scores_seeds.csv.gz` holds the CNN with two other seeds, `scores_points.csv.gz` the four timing points, and
+`scores_variants.csv.gz` the CNN and the calibrated linear model with only the timing or only the form measures, and with other weights of the RMSSD term.
 
 ### Data
 

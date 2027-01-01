@@ -84,6 +84,11 @@ class _Model:
     def scale(self):
         return np.asarray(self.meta["scale"]) if self.shape else None
 
+    @property
+    def timing_point(self) -> str:
+        """The point of the pulse whose times the model was trained on: "peak" or "slope" (steepest upstroke)."""
+        return self.meta.get("timing_point", "peak")
+
     def predict(self, train) -> np.ndarray:
         """Timing deviation of every pulse of a PulseTrain (ms)."""
         torch, _ = _torch()
@@ -286,6 +291,7 @@ class OnnxModel:
         self._m = KINDS[info["kind"]](shape=info["shape"])
         self._m.meta = info["meta"]
         self.kind, self.shape = info["kind"], info["shape"]
+        self.timing_point = self._m.timing_point
         self.names = [i.name for i in self.session.get_inputs()]
 
     def predict(self, train) -> np.ndarray:

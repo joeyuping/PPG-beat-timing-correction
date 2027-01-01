@@ -9,7 +9,7 @@ from ppg2ecg.networks import KINDS
 from .conftest import make_recording
 
 MODELS = Path(__file__).resolve().parents[1] / "pretrained"
-NAMES = ("cnn_shape", "calibrated_shape", "cnn_intervals", "calibrated_intervals")
+NAMES = [u + n for u in ("", "upstroke_") for n in ("cnn_shape", "calibrated_shape", "cnn_intervals", "calibrated_intervals")]
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -21,8 +21,15 @@ def test_released_models(name, rec):
     assert abs(h["mean_hr_bpm"] - 75) < 1 and r.coverage() > 0.95
     assert 0.4 < h["rmssd_ms"] / u["rmssd_ms"] < 1.1             # synthetic pulses: a plausible value is all we can ask
     pytest.importorskip("torch")
-    p = prepare_recording(rec["ecg"], rec["ppg"], rec["fs"])[0].train
+    assert m.timing_point == ("slope" if name.startswith("upstroke") else "peak")
+    p = prepare_recording(rec["ecg"], rec["ppg"], rec["fs"], timing_point=m.timing_point)[0].train
     np.testing.assert_allclose(m.predict(p), load_model(MODELS / f"{name}.pt").predict(p), atol=1e-3)
+
+
+def test_timing_point_moves_the_beat_times(rec):
+    m = load_model(MODELS / "calibrated_intervals.onnx")
+    peak, slope = (correct_ppg(m, rec["ppg"], rec["fs"], timing_point=p).beats.time_s.to_numpy() for p in ("peak", "slope"))
+    assert len(peak) == len(slope) and 0.02 < np.median(peak - slope) < 0.3
 
 
 def test_pulse_times_without_a_waveform(rec):

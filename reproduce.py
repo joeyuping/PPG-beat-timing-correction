@@ -18,9 +18,9 @@ OUT = ROOT / "reproduced"
 B = ROOT / "benchmarks"
 
 
-def run(*cmd):
+def run(*cmd, **extra):
     print("\n>>>", " ".join(str(c) for c in cmd), flush=True)
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT / "src"), str(B), os.environ.get("PYTHONPATH", "")]))
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT / "src"), str(B), os.environ.get("PYTHONPATH", "")]), **extra)
     subprocess.run([sys.executable, *map(str, cmd)], check=True, env=env, cwd=ROOT)
 
 
@@ -56,6 +56,30 @@ def compare(scores: Path):
     print("\nmedian RMSSD error over recordings (%)\n" + t.to_string())
 
 
+def variants_and_points(beats):
+    """Parts of the pulse shape, weights of the RMSSD term, and pulses timed on the upstroke instead of the peak."""
+    import pandas as pd
+    var, var_scores = OUT / "predictions_variants", OUT / "scores_variants.csv.gz"
+    for g in ("timing", "form"):
+        run(B / "train.py", beats, var, "--learners", "cal,cnn", "--inputs", "shape", "--protocols", "cv,transfer", "--group", g)
+    for w in ("0.5", "1", "4"):
+        run(B / "train.py", beats, var, "--learners", "cnn", "--inputs", "shape", "--protocols", "cv,transfer", "--rmssd-weight", w)
+    run(B / "score.py", beats, var, var_scores)
+    parts = []
+    for p in ("half", "slope", "foot"):
+        b, pred, sc = OUT / f"beats_{p}.npz", OUT / f"predictions_{p}", OUT / f"scores_{p}.csv.gz"
+        if not b.exists():
+            run(B / "prepare_beats.py", b, PPG2ECG_TIMING_POINT=p)
+        pred.mkdir(exist_ok=True)
+        if p == "slope":
+            run(B / "train.py", b, pred, "--learners", "cal,cnn", "--protocols", "cv,transfer")
+        run(B / "score.py", b, pred, sc)
+        parts.append(pd.read_csv(sc, low_memory=False).assign(point=p))
+    points = OUT / "scores_points.csv.gz"
+    pd.concat(parts).to_csv(points, index=False)
+    return "--points", points, "--variants", var_scores
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
@@ -80,10 +104,11 @@ def main():
     run(B / "train.py", beats, pred, "--save-models", OUT / "models")
     run(B / "train.py", beats, pred, "--learners", "cal,cnn", "--protocols", "cv", "--rmssd-weight", "0")
     run(B / "score.py", beats, pred, scores)
+    extra = variants_and_points(beats)
     low = OUT / "scores_low_rate.csv.gz"
     if not low.exists():
         run(B / "low_rate.py", OUT / "models", low)
-    run(B / "paper.py", "--scores", scores, "--low-rate", low, "--out", OUT / "paper")
+    run(B / "paper.py", "--scores", scores, "--low-rate", low, *extra, "--out", OUT / "paper")
     compare(scores)
 
 

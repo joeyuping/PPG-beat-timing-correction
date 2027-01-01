@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tables II-III, Figs. 1-3 and every number of the Results section from the scores in results/ (no raw data needed).
+"""Tables II-V, Figs. 1-3 and every number of the Results section from the scores in results/ (no raw data needed).
 
     python benchmarks/paper.py [--scores results/scores.csv.gz] [--out paper]
 """
@@ -72,7 +72,63 @@ def wearable(d, s):
     return d.assign(e=(d.rmssd / d.rmssd_ref - 1).abs() * 100).groupby(["sub", "model"]).e.median().unstack(), d
 
 
+def typical(d, same=False):
+    """Typical RMSSD error (%): per subject (rows; a surgical patient is one recording), by (timing point, method)."""
+    a, b = ("rmssd_same", "rmssd_same_ref") if same else ("rmssd", "rmssd_ref")
+    return d.assign(e=(d[a] / d[b] - 1).abs() * 100, model=d.model.str.replace("_surgery|_transfer", "", regex=True)
+                    ).groupby(["sub", "point", "model"]).e.median().unstack([1, 2])
+
+
+def recalibrated(d, m):
+    """The output of a learner after a robust log-linear fit (least absolute errors) on the patients of the other folds."""
+    x = d[d.model == m].set_index("rec")
+    u, t, f = np.log(x.rmssd.to_numpy()), np.log(x.rmssd_ref.to_numpy()), x.fold.to_numpy()
+    o, good = np.full(len(x), np.nan), np.isfinite(u) & np.isfinite(t)
+    for k in np.unique(f):
+        A, y, w = np.c_[np.ones(len(u)), u][good & (f != k)], t[good & (f != k)], 1.0
+        for _ in range(60):
+            w = np.broadcast_to(w, y.shape)
+            b = np.linalg.lstsq(A * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
+            w = 1 / np.maximum(np.abs(y - A @ b), 1e-3)
+        o[f == k] = np.exp(b[0] + b[1] * u[f == k])
+    return pd.Series(100 * np.abs(o / x.rmssd_ref.to_numpy() - 1), x.index)
+
+
 # -------------------------------------------------------------------------------------------------------- tables
+POINTS = {"peak": "Peak", "half": "Half height", "slope": "Steepest upstroke", "foot": "Foot"}
+
+
+def table_points(P):
+    """``P``: dataset -> (error as scored, error over the same beats)."""
+    L = [r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}ll" + "cc" * 3 + "@{}}", r"\toprule",
+         r" & & \multicolumn{2}{c}{Surgery} & \multicolumn{2}{c}{Finger clip} & \multicolumn{2}{c@{}}{Wrist} \\",
+         r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}", r"Correction & Pulse timed at & all & same & all & same & all & same \\"]
+    groups = [("raw", "None", POINTS), ("median3", "Median-3", POINTS)] + [(m, n, ("peak", "slope")) for m, n in (
+        ("cal", "Calibrated, I"), ("cal_shape", "Calibrated, I+S"), ("cnn", "CNN, I"), ("cnn_shape", "CNN, I+S"))]
+    med = {s: [x.median() for x in v] for s, v in P.items()}
+    best = {(s, i): min(med[s][i][p, m] for m, _, pts in groups for p in pts) for s in P for i in (0, 1)}
+    for m, n, pts in groups:
+        L.append(r"\midrule" if m in ("raw", "median3", "cal") else r"\addlinespace[1pt]")
+        for p in pts:
+            c = [(med[s][i][p, m], best[s, i]) for s in P for i in (0, 1)]
+            L.append(f"{n if p == 'peak' else ''} & {POINTS[p]} & " + " & ".join(rf"\textbf{{{v:.1f}}}" if v == b else f"{v:.1f}" for v, b in c) + r" \\")
+    return "\n".join(L + [r"\bottomrule", r"\end{tabular}"])
+
+
+def table_harm(before, after):
+    """Who gets better and who gets worse, by the error before correction."""
+    L = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule", r"Uncorrected & & Made & \multicolumn{2}{c@{}}{Typical error (\%)} \\",
+         r"\cmidrule(l){4-5}", r"error & Patients & worse (\%) & before & after \\", r"\midrule"]
+    before = before.round(6)                                    # scores are stored with few digits; keeps exact limits in the lower row
+    for lo, hi, n in ((-1, 10, r"$\le$10\%"), (10, 20, r"10--20\%"), (20, 50, r"20--50\%"), (50, 100, r"50--100\%"), (100, np.inf, r"$>$100\%"), (-1, np.inf, "All")):
+        k = (before > lo) & (before <= hi)
+        if n == "All":
+            L.append(r"\midrule")
+        w = 100 * (after[k] > before[k]).mean()
+        L.append(f"{n} & {k.sum():,} & {w:.1f} & {before[k].median():.1f} & {after[k].median():.1f} " + r"\\")
+    return "\n".join(L + [r"\bottomrule", r"\end{tabular}"])
+
+
 def table_learners(S):
     cols = {"rmssd": "{:.1f}", "within": "{:.0f}", "sdnn": "{:.1f}", "hf": "{:.0f}", "lfhf": "{:.0f}", "pos_rms": "{:.1f}"}
 
@@ -199,12 +255,12 @@ def figures(S, example, out):
             bx.plot(*at(m, "_shape_lam0"), "D", mfc="white", mec=BLUE, ms=5)
     for m, s, t, dx, dy, ha in (("cnn", "", "CNN", 6, -3, "left"), ("cal", "", "Calibrated", 4, 5, "right"), ("cnn", "_shape", "CNN", 6, -6, "left"),
                                 ("cal", "_shape", "Calibrated", -6, -4, "right"), ("knn", "_shape", "$k$-NN", 6, -3, "left"),
-                                ("ridge", "", "Ridge", 6, -3, "left"), ("cnn", "_shape_lam0", "CNN", -6, 2, "right"),
-                                ("cal", "_shape_lam0", "Calibrated", -6, -3, "right"), ("et", "_shape", "Extra trees", -6, -5, "right")):
+                                ("ridge", "", "Ridge", 6, -3, "left"), ("cnn", "_shape_lam0", "CNN, $\\lambda$=0", -6, 2, "right"),
+                                ("cal", "_shape_lam0", "Calibrated, $\\lambda$=0", -6, -3, "right"), ("et", "_shape", "Extra trees", -6, -6, "right")):
         bx.annotate(t, at(m, s), (dx, dy), textcoords="offset points", ha=ha, fontsize=7.5, color="#333333")
-    bx.set(xlabel="Beat-time error (ms)", ylabel="Typical RMSSD error (%)", xlim=(6.4, 9.6), ylim=(14, 45))
+    bx.set(xlabel="Beat-time error (ms)", ylabel="Typical RMSSD error (%)", xlim=(5.8, 9.6), ylim=(14, 45))
     key = [plt.Line2D([], [], ls="", marker=mk, color=c, mfc=f, ms=4.5, label=t) for mk, c, f, t in (
-        ("o", GREY, GREY, "Intervals"), ("D", BLUE, BLUE, "Intervals + pulse shape"), ("s", "#444444", "white", "Open: trained without the RMSSD term"))]
+        ("o", GREY, GREY, "Intervals"), ("D", BLUE, BLUE, "Intervals + pulse shape"), ("s", "#444444", "white", "Open: trained without the RMSSD term ($\\lambda$=0)"))]
     fig.legend(handles=key, loc="outside upper center", ncols=3)
     ax.text(-0.40, 1.02, "a", transform=ax.transAxes, weight="bold", fontsize=9.5)
     bx.text(-0.16, 1.02, "b", transform=bx.transAxes, weight="bold", fontsize=9.5)
@@ -282,10 +338,59 @@ def numbers(S, W, low) -> str:
     return "\n".join(o)
 
 
+def more_numbers(S, d, P, variants) -> str:
+    o, e = ["\nRECALIBRATED on the other folds, RMSSD error (%), intervals -> with shape"], S.e["rmssd"]
+    r = {(m, x): recalibrated(d[d.set == "surgery"], f"{m}{x}_surgery") for m in NAMES for x in ("", "_shape")}
+    p = holm([paired(r[m, "_shape"], r[m, ""]) for m in NAMES])
+    o += [f"  {m}: {r[m, ''].median():.1f} -> {r[m, '_shape'].median():.1f} (adjusted p={q:.2g}, better in {100 * (r[m, '_shape'] < r[m, '']).mean():.0f}%)" for m, q in zip(NAMES, p)]
+    c = holm([paired(r["cnn", "_shape"], r[m, "_shape"]) for m in NAMES if m != "cnn"])
+    o.append(f"  CNN with shape against each other learner with shape: largest adjusted p {max(c):.1g}")
+    b, a = e["raw"], e["cnn_shape_surgery"]
+    o.append(f"\nWHO GETS WORSE with the CNN with shape: {100 * (a > b).mean():.0f}% of patients")
+    for lo in (0.05, 0.20):
+        k = S.ref.irregular >= lo
+        o.append(f"  at least {100 * lo:.0f}% irregular intervals ({k.sum()}): " + ", ".join(f"{m} {e[m][k].median():.1f}%" for m in ("raw", "median3", "cnn_shape_surgery", "cal_shape_surgery")))
+    q = S.ratio("cnn_shape_surgery", "sdnn")
+    g = np.log(q)
+    o.append(f"  SDNN, CNN with shape: off by more than 10% in {100 * ((q - 1).abs() > 0.1).mean():.0f}%, by more than 20% in {100 * ((q - 1).abs() > 0.2).mean():.0f}% of patients; "
+             f"limits of agreement x{np.exp(g.mean() - 1.96 * g.std()):.2f} to x{np.exp(g.mean() + 1.96 * g.std()):.2f}")
+    i = d[d.set == "surgery"].pivot(index="rec", columns="model", values="int_rms")
+    o.append("  interval error, median ms: " + ", ".join(f"{m} {i[m].median():.1f}" for m in ("raw", "cnn_surgery", "cnn_shape_surgery")) + f"; better with the CNN with shape in {100 * (i.cnn_shape_surgery < i.raw).mean():.0f}%")
+    o.append("\nTIMING POINT, typical RMSSD error (%): as scored | over the same beats")
+    learned = ["cal", "cal_shape", "cnn", "cnn_shape"]
+    for s, (u, v) in P.items():
+        o.append(f"  {s} ({len(u)})")
+        for p_ in POINTS:
+            o.append(f"    {p_:5s} " + ", ".join(f"{m} {u[p_, m].median():.1f} | {v[p_, m].median():.1f}" for m in ("raw", "median3", *learned) if (p_, m) in u))
+        for name, x in (("as scored", u), ("same beats", v)):
+            o.append(f"    {name}, steepest upstroke, against median-3 there, adjusted p: " + ", ".join(
+                f"{m} {t:.2g}" for m, t in zip(learned, holm([paired(x["slope", m], x["slope", "median3"]) for m in learned]))))
+            o.append(f"    {name}, steepest upstroke against peak, adjusted p: " + ", ".join(
+                f"{m} {t:.2g}" for m, t in zip(["raw", "median3", *learned], holm([paired(x["slope", m], x["peak", m]) for m in ["raw", "median3", *learned]]))))
+            o.append(f"    {name}, CNN with shape, steepest upstroke: against the peak version of median-3 p={paired(x['slope', 'cnn_shape'], x['peak', 'median3']):.2g}")
+        g = np.random.default_rng(0).integers(0, len(u), (2000, len(u)))
+        o.append("    steepest upstroke, 95% intervals: " + ", ".join("{} {:.1f}-{:.1f}".format(m, *np.nanpercentile(np.nanmedian(u["slope", m].to_numpy()[g], 1), [2.5, 97.5])) for m in ("raw", "median3", *learned)))
+    if variants is not None:
+        v = variants.assign(e=(variants.rmssd / variants.rmssd_ref - 1).abs() * 100)
+        x = v[v.set == "surgery"].pivot(index="rec", columns="model", values="e")
+        t = v[v.set == "surgery"].pivot(index="rec", columns="model", values="pos_rms")
+        o.append("\nVARIANTS in surgery: RMSSD error (%), beat-time error (ms)")
+        o += [f"  {m}: {x[m].median():.1f}, {t[m].median():.1f}" for m in x if m not in ("raw", "median3")]
+        for n in ("cnn", "cal"):
+            o.append(f"  {n}: timing only against intervals p={paired(x[f'{n}_shape_timing_surgery'], e[f'{n}_surgery']):.2g}, form only against intervals p={paired(x[f'{n}_shape_form_surgery'], e[f'{n}_surgery']):.2g}, "
+                     f"all six against timing p={paired(e[f'{n}_shape_surgery'], x[f'{n}_shape_timing_surgery']):.2g}, all six against form p={paired(e[f'{n}_shape_surgery'], x[f'{n}_shape_form_surgery']):.2g}")
+        for s in ("finger clip", "wrist"):
+            w = v[v.set == s].groupby(["sub", "model"]).e.median().unstack().median()
+            o.append(f"  {s}: " + ", ".join(f"{m} {w[m]:.1f}" for m in w.index))
+    return "\n".join(o)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scores", type=Path, default=ROOT / "results/scores.csv.gz")
     ap.add_argument("--low-rate", type=Path, default=ROOT / "results/scores_low_rate.csv.gz")
+    ap.add_argument("--points", type=Path, default=ROOT / "results/scores_points.csv.gz")
+    ap.add_argument("--variants", type=Path, default=ROOT / "results/scores_variants.csv.gz")
     ap.add_argument("--example", type=Path, default=ROOT / "results/example_beats.csv")
     ap.add_argument("--out", type=Path, default=ROOT / "paper")
     a = ap.parse_args()
@@ -295,6 +400,14 @@ def main():
     (a.out / "table_learners.tex").write_text(table_learners(S))
     (a.out / "table_wearables.tex").write_text(table_wearables(W))
     t = numbers(S, W, pd.read_csv(a.low_rate) if a.low_rate.exists() else None)
+    (a.out / "table_harm.tex").write_text(table_harm(S.e["rmssd"]["raw"], S.e["rmssd"]["cnn_shape_surgery"]))
+    if a.points.exists():
+        x = d[d.model.isin(["raw", "median3"]) | d.model.str.fullmatch(r"(cnn|cal)(_shape)?_(surgery|transfer)")].assign(point="peak")
+        x = x[(x.set == "surgery") | ~x.model.str.endswith("_surgery")]
+        x = pd.concat([x, pd.read_csv(a.points, low_memory=False)])
+        P = {s: (typical(x[x.set == s]), typical(x[x.set == s], same=True)) for s in ("surgery", "finger clip", "wrist")}
+        (a.out / "table_points.tex").write_text(table_points(P))
+        t += "\n" + more_numbers(S, d, P, pd.read_csv(a.variants, low_memory=False) if a.variants.exists() else None)
     (a.out / "numbers.txt").write_text(t + "\n")
     print(t)
     figures(S, a.example, a.out)

@@ -27,10 +27,13 @@ class PairedRecording:
         return self.train, self.deviation_ms, self.runs
 
 
-def pair_recording(t_s, landmarks, r_s, i, j, r_good, valid=None, interval_clean=None) -> PairedRecording | None:
-    """Combine a pulse train with its reference beats. ``i, j``: paired indices into ``r_s`` and ``t_s``."""
+def pair_recording(t_s, landmarks, r_s, i, j, r_good, valid=None, interval_clean=None, timing_point="peak") -> PairedRecording | None:
+    """Combine a pulse train with its reference beats. ``i, j``: paired indices into ``r_s`` and ``t_s``; ``timing_point``: see
+    :func:`ppg2ecg.shape.pulse_train`."""
     valid = np.isfinite(landmarks["slope"]) if valid is None else np.asarray(valid, bool)
-    p = pulse_train(t_s, landmarks, valid)
+    if timing_point != "peak":
+        valid = valid & np.isfinite(landmarks[timing_point])
+    p = pulse_train(t_s, landmarks, valid, timing_point=timing_point)
     if p is None:
         return None
     new = np.full(len(t_s), -1)
@@ -57,7 +60,7 @@ def pair_recording(t_s, landmarks, r_s, i, j, r_good, valid=None, interval_clean
     return PairedRecording(p, y, ri, ecg, runs)
 
 
-def prepare_recording(ecg, ppg, fs, expected_delays=None, ppg_polarity="auto"):
+def prepare_recording(ecg, ppg, fs, expected_delays=None, ppg_polarity="auto", timing_point="peak"):
     """ECG and PPG waveforms (same clock, about five minutes) -> ``(PairedRecording or None, info)``.
 
     ``expected_delays``: see :func:`ppg2ecg.pairing.estimate_delay`; :data:`~ppg2ecg.pairing.VITALDB_DELAYS` for VitalDB.
@@ -84,7 +87,8 @@ def prepare_recording(ecg, ppg, fs, expected_delays=None, ppg_polarity="auto"):
                 delay_mad_ms=np.median(dev), delay_p95_ms=np.percentile(dev, 95), unmatched=max(len(r_s), len(t_s)) - len(i))
     sim, amp = qrs_similarity(ecg, r_s, fs)
     L = pulse_landmarks(ppg, P, fs, pol == "inverted")
-    return pair_recording(t_s, L, r_s, i, j, good & (sim >= 0.9) & (amp > 0.5) & (amp < 2), interval_clean=clean), info
+    return pair_recording(t_s, L, r_s, i, j, good & (sim >= 0.9) & (amp > 0.5) & (amp < 2), interval_clean=clean,
+                          timing_point=timing_point), info
 
 
 def meets_criteria(info: dict) -> bool:

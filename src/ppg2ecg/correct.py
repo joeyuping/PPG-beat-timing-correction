@@ -47,11 +47,11 @@ def _windows(t_s, window_s):
     return np.clip(np.searchsorted(edges, t_s, side="right") - 1, 0, n - 1) if n else np.zeros(0, int)
 
 
-def _correct(model, t_s, landmarks, valid, window_s):
+def _correct(model, t_s, landmarks, valid, window_s, timing_point="peak"):
     parts, w = [], _windows(t_s, window_s)
     for k in np.unique(w):
         m = w == k
-        p = pulse_train(t_s[m], {a: v[m] for a, v in landmarks.items()}, valid[m])
+        p = pulse_train(t_s[m], {a: v[m] for a, v in landmarks.items()}, valid[m], timing_point=timing_point)
         if p is None:
             continue
         c = p.continuous_s * 1000
@@ -62,8 +62,10 @@ def _correct(model, t_s, landmarks, valid, window_s):
     return Result(pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=cols, dtype=float), len(t_s))
 
 
-def correct_ppg(model, ppg, fs: float, ppg_polarity: str = "auto", gate: bool = False, window_s: float = WINDOW_S) -> Result:
-    """Correct a PPG waveform.
+def correct_ppg(model, ppg, fs: float, ppg_polarity: str = "auto", gate: bool = False, window_s: float = WINDOW_S,
+                timing_point: str | None = None) -> Result:
+    """Correct a PPG waveform. Pulses are timed at the point that the model was trained on (without a model, at the peak),
+    unless ``timing_point`` says otherwise: "peak", "half", "slope" (steepest upstroke, better on wearables) or "foot".
 
     ``ppg_polarity``: ``"auto"`` (from the waveform's skewness), ``"as_recorded"`` (systolic peaks up) or ``"inverted"``; set
     it if known. ``gate``: also reject pulses in 8-s segments that do not look like a PPG (use it for wrist and motion data).
@@ -80,7 +82,7 @@ def correct_ppg(model, ppg, fs: float, ppg_polarity: str = "auto", gate: bool = 
     if gate:
         v, quality = ppg_beat_quality(-x if pol == "inverted" else x, fs, peaks)
         valid &= np.asarray(v, bool)
-    res = _correct(model, peaks / fs, L, valid, window_s)
+    res = _correct(model, peaks / fs, L, valid, window_s, timing_point or getattr(model, "timing_point", "peak"))
     res.quality = quality
     return res
 

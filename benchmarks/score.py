@@ -39,6 +39,15 @@ def beat_time_errors(p, y, d) -> dict:
     return dict(pos_rms=rms(e), pos_rms_used=rms(e[k]) if k.sum() > 30 else np.nan)
 
 
+def matched_rmssd(ibi_ms, ecg_ibi_ms) -> dict:
+    """RMSSD of both signals over the same pairs of successive intervals (ms)."""
+    a, b = np.diff(edit_intervals(ibi_ms)), np.diff(edit_intervals(ecg_ibi_ms))
+    k = np.isfinite(a) & np.isfinite(b)
+    if k.sum() < 20:
+        return dict(rmssd_same=np.nan, rmssd_same_ref=np.nan)
+    return dict(rmssd_same=np.sqrt(np.mean(a[k] ** 2)), rmssd_same_ref=np.sqrt(np.mean(b[k] ** 2)))
+
+
 def irregularity(ecg_ibi_ms) -> float:
     """Share of the ECG intervals that differ by more than 15% from the median of the 11 around them."""
     x = pd.Series(np.asarray(ecg_ibi_ms, float))
@@ -51,12 +60,15 @@ def score(q, predictions: dict) -> list[dict]:
     ecg = edit_intervals(q.ecg_ibi_ms)
     base = dict(rec=q.name, set=q.set, sub=q.subject, act=q.activity, fold=q.fold, strict=q.strict, used=p.ok.mean(), irregular=irregularity(q.ecg_ibi_ms),
                 **{f"{k}_ref": v for k, v in hrv(ecg).items()})
+    i = q.r_index                                                            # the ECG interval under each pulse interval
+    ecg_same = np.where((np.diff(i) == 1) & (i[:-1] >= 0), q.ecg_ibi_ms[np.clip(i[:-1], 0, len(q.ecg_ibi_ms) - 1)], np.nan)
     pair = np.isfinite(y[1:]) & np.isfinite(y[:-1]) & (np.diff(q.r_index) == 1) & p.ok
     rows = []
     for m, d in {"raw": np.zeros(len(t)), "median3": None, **predictions}.items():
         ibi = adaptive_med3(np.diff(t)) if d is None else np.diff(t - d)
         e = None if d is None else y - d
         rows.append({**base, "model": m, **hrv(edit_intervals(np.where(p.ok, ibi, np.nan))),
+                     **matched_rmssd(np.where(p.ok, ibi, np.nan), ecg_same),
                      "int_rms": rms((ibi - (np.diff(p.times_s) * 1000 - np.diff(y)))[pair]) if pair.sum() > 30 else np.nan,
                      **({} if d is None else beat_time_errors(p, y, d))})
     return rows

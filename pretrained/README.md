@@ -1,14 +1,25 @@
 # Trained models
 
-All four were trained on 2,977 surgical patients of VitalDB (finger PPG, one five-minute recording each). They are the models
-that the paper applies to the wearable datasets as "trained on surgery".
+All were trained on 2,977 surgical patients of VitalDB (finger PPG, one five-minute recording each). They are the models
+that the paper applies to the wearable datasets as "trained on surgery". Each model stores where it expects a pulse to be timed.
+
+**Timed at the steepest upstroke** (recommended whenever you have the waveform):
 
 | Model | Input | Parameters | Use for |
 |---|---|---|---|
-| `cnn_shape` (default for waveforms) | PPG waveform | 21,793 | finger PPG |
-| `calibrated_shape` | PPG waveform | 718 | finger PPG where size matters |
-| `cnn_intervals` | pulse times | 20,833 | wrist PPG; pulse times without a waveform |
-| `calibrated_intervals` (default for pulse times) | pulse times | 202 | pulse times; microcontrollers |
+| `upstroke_cnn_intervals` | PPG waveform or upstroke times | 20,833 | finger and wrist wearables |
+| `upstroke_calibrated_intervals` | PPG waveform or upstroke times | 202 | wearables, where size matters |
+| `upstroke_cnn_shape` | PPG waveform | 21,793 | patient monitors |
+| `upstroke_calibrated_shape` | PPG waveform | 718 | patient monitors, where size matters |
+
+**Timed at the pulse peak** (the main comparison of the paper):
+
+| Model | Input | Parameters | Use for |
+|---|---|---|---|
+| `cnn_shape` (default for waveforms) | PPG waveform | 21,793 | patient monitors |
+| `calibrated_shape` | PPG waveform | 718 | patient monitors, where size matters |
+| `cnn_intervals` | pulse times | 20,833 | peak times without a waveform |
+| `calibrated_intervals` (default for pulse times) | pulse times | 202 | peak times; microcontrollers |
 
 `.onnx` files need onnxruntime only; `.pt` files hold the same model for PyTorch. Load either with `ppg2ecg.load_model`.
 

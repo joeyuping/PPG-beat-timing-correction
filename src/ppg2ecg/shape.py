@@ -118,7 +118,7 @@ def spurious_pulses(t_s: np.ndarray, amp: np.ndarray) -> np.ndarray:
 @dataclass
 class PulseTrain:
     """One recording (about five minutes) as the models see it."""
-    times_s: np.ndarray        # detected pulse peaks, spurious ones removed
+    times_s: np.ndarray        # pulse times (peaks unless another timing point was chosen), spurious ones removed
     ok: np.ndarray             # per interval: usable
     shape: np.ndarray          # (n, 6) deviations of SHAPE from their running medians
     descriptors: np.ndarray    # (12,) shape statistics of the recording (NaN where undefined)
@@ -144,14 +144,19 @@ def _rank_corr(a, b):
 
 
 def pulse_train(t_s: np.ndarray, landmarks: dict[str, np.ndarray], valid: np.ndarray | None = None,
-                min_intervals: int = 60) -> PulseTrain | None:
+                min_intervals: int = 60, timing_point: str = "peak") -> PulseTrain | None:
     """Clean a pulse train and measure its shape; ``None`` if fewer than ``min_intervals`` intervals are usable.
 
     ``valid`` (optional, per pulse): False for pulses that a signal-quality check rejected.
+    ``timing_point``: what counts as the time of a pulse: the detected "peak", or "half", "slope" or "foot".
     """
     t_s = np.asarray(t_s, float)
     valid = np.isfinite(landmarks["slope"]) if valid is None else np.asarray(valid, bool)
     kept = np.flatnonzero(~spurious_pulses(t_s, landmarks["amp"]))
+    if timing_point != "peak":
+        point = np.asarray(landmarks[timing_point], float)
+        valid = valid & np.isfinite(point)
+        t_s = np.where(np.isfinite(point), point, t_s)
     P, valid, L = t_s[kept], valid[kept], {k: np.asarray(v, float)[kept] for k, v in landmarks.items()}
     with warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")
