@@ -28,8 +28,9 @@ Typical RMSSD error (median, percent of the ECG value) in people who were not us
 | Finger clip | 19 | 14 | **8** | 12 |
 | Wrist | 82 | 28 | **20** | 26 |
 
-- **On wearables, time the pulses at the steepest upstroke.** It removes most of the error before any correction (finger clip: 103 to
-  19 %). Correction still helps, but there pulse shape no longer adds anything. In surgery the timing point hardly matters without correction.
+- **On wearables, time the pulses at the steepest upstroke.** Without any correction this cuts the error from 103 to 19 % on the
+  finger clip and from 141 to 82 % at the wrist. Correction lowers it further; pulse shape then gives no significant gain. In surgery the peak
+  and the upstroke are alike, and the foot of the pulse is worse.
 - Pulse shape improved seven of the eight learners in surgery. The CNN needed an RMSSD term in its training loss to profit from it.
 - At the wrist, few pulses are usable and errors are larger. Version 2.0 analysed this signal upside down; 2.0.1 corrects it.
 - Set the orientation of the signal if you know it (`ppg_polarity`); the automatic choice was wrong for this wrist sensor.
